@@ -8800,9 +8800,7 @@ PROJECT: Selam Health Center Smart Management System (Woreda 9)
           event.preventDefault();
           event.stopPropagation();
           
-        promptAdminLogin(text || "ይህን ተግባር ማከናወን");
-  },
-  true
+        promptAdminLogin(text || "ይህን ተግባር ማከናወን", true);
   function syncAdminUiState() {
     const loggedIn = isAdminLoggedIn();
     const badgeEl = document.getElementById("adminAuthStatusBadge");
