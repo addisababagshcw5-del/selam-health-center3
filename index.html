@@ -9117,5 +9117,205 @@ PROJECT: Selam Health Center Smart Management System (Woreda 9)
       }
     })();
   </script>
+  <script>
+  (function () {
+    const MAX_PHOTO_WIDTH = 720;
+    const PHOTO_QUALITY = 0.65;
+    const MAX_DOC_BYTES = 1.5 * 1024 * 1024;
+
+    function compressPhotoFile(file, maxWidth, quality) {
+      const targetWidth = typeof maxWidth === 'number' ? maxWidth : MAX_PHOTO_WIDTH;
+      const targetQuality = typeof quality === 'number' ? quality : PHOTO_QUALITY;
+
+      return new Promise((resolve, reject) => {
+        if (!file) {
+          reject(new Error('ምንም ፎቶ አልተመረጠም'));
+          return;
+        }
+        if (!file.type || !file.type.startsWith('image/')) {
+          reject(new Error('እባክዎ ትክክለኛ የምስል ፋይል (JPG, PNG, WebP) ይምረጡ'));
+          return;
+        }
+
+        const reader = new FileReader();
+        reader.onerror = function () {
+          reject(reader.error || new Error('የፎቶ ፋይሉን ማንበብ አልተቻለም'));
+        };
+        reader.onload = function (event) {
+          const img = new Image();
+          img.onerror = function () {
+            reject(new Error('ምስሉን መክፈት አልተቻለም'));
+          };
+          img.onload = function () {
+            let width = img.naturalWidth || img.width;
+            let height = img.naturalHeight || img.height;
+
+            if (!width || !height) {
+              reject(new Error('የምስሉ ስፋት ወይም ቁመት ትክክል አይደለም'));
+              return;
+            }
+
+            if (width > targetWidth) {
+              height = Math.round((height * targetWidth) / width);
+              width = targetWidth;
+            }
+
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+
+            const ctx = canvas.getContext('2d');
+            if (!ctx) {
+              reject(new Error('Canvas ማስጀመር አልተቻለም'));
+              return;
+            }
+
+            ctx.drawImage(img, 0, 0, width, height);
+
+            const outputMime = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
+            const dataUrl =
+              outputMime === 'image/png'
+                ? canvas.toDataURL('image/png')
+                : canvas.toDataURL('image/jpeg', targetQuality);
+
+            resolve({ dataUrl: dataUrl, mimeType: outputMime });
+          };
+          img.src = event && event.target && event.target.result ? String(event.target.result) : '';
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function bindPhotoUpload(fileInputId, onPhotoReady, options) {
+      const inputEl = document.getElementById(fileInputId);
+      if (!inputEl || inputEl.dataset.boundPhotoUpload === 'true') return;
+      inputEl.dataset.boundPhotoUpload = 'true';
+
+      const opts = options || {};
+      const maxWidth = typeof opts.maxWidth === 'number' ? opts.maxWidth : MAX_PHOTO_WIDTH;
+      const quality = typeof opts.quality === 'number' ? opts.quality : PHOTO_QUALITY;
+
+      inputEl.addEventListener('change', function (e) {
+        const file = e.target && e.target.files && e.target.files[0];
+        if (!file) return;
+
+        compressPhotoFile(file, maxWidth, quality)
+          .then(function (res) {
+            if (typeof onPhotoReady === 'function') {
+              onPhotoReady(res.dataUrl, file);
+            }
+          })
+          .catch(function (err) {
+            console.error('የፎቶ ማስተካከል ስህተት:', err);
+            alert((err && err.message) || 'ፎቶውን ማዘጋጀት አልተቻለም። እባክዎ ሌላ ፎቶ ይሞክሩ።');
+          })
+          .finally(function () {
+            e.target.value = '';
+          });
+      });
+    }
+
+    function bindAttachmentDocument(fileInputId, docKey, onDocReady, options) {
+      const inputEl = document.getElementById(fileInputId);
+      if (!inputEl || inputEl.dataset.boundDocUpload === 'true') return;
+      inputEl.dataset.boundDocUpload = 'true';
+
+      const opts = options || {};
+      const maxBytes = typeof opts.maxBytes === 'number' ? opts.maxBytes : MAX_DOC_BYTES;
+      const maxWidth = typeof opts.maxWidth === 'number' ? opts.maxWidth : 800;
+      const quality = typeof opts.quality === 'number' ? opts.quality : 0.68;
+
+      inputEl.addEventListener('change', function (e) {
+        const file = e.target && e.target.files && e.target.files[0];
+        if (!file) return;
+
+        const isImage = Boolean(file.type && file.type.startsWith('image/'));
+
+        if (!isImage && file.size > maxBytes) {
+          const limitMb = (maxBytes / (1024 * 1024)).toFixed(1);
+          alert('የሰነዱ ፋይል መጠን በጣም ትልቅ ነው (ከ ' + limitMb + 'MB ያነሰ ፋይል ይምረጡ)።');
+          e.target.value = '';
+          return;
+        }
+
+        const promise = isImage
+          ? compressPhotoFile(file, maxWidth, quality).then(function (compressed) {
+              return { dataUrl: compressed.dataUrl, mimeType: compressed.mimeType };
+            })
+          : new Promise(function (resolve, reject) {
+              const reader = new FileReader();
+              reader.onerror = function () {
+                reject(reader.error || new Error('ሰነዱን ማንበብ አልተቻለም'));
+              };
+              reader.onload = function (ev) {
+                resolve({
+                  dataUrl: ev && ev.target && ev.target.result ? String(ev.target.result) : '',
+                  mimeType: file.type || 'application/octet-stream'
+                });
+              };
+              reader.readAsDataURL(file);
+            });
+
+        promise
+          .then(function (result) {
+            if (typeof onDocReady === 'function') {
+              onDocReady(docKey, {
+                name: file.name,
+                type: result.mimeType,
+                size: file.size,
+                dataUrl: result.dataUrl
+              });
+            }
+          })
+          .catch(function (err) {
+            console.error('የሰነድ ማያያዝ ስህተት:', err);
+            alert((err && err.message) || 'ሰነዱን ማያያዝ አልተቻለም። እባክዎ እንደገና ይሞክሩ።');
+          })
+          .finally(function () {
+            e.target.value = '';
+          });
+      });
+    }
+
+    function initMemberAttachmentBindings() {
+      if (typeof window.draftPhotoData === 'undefined') {
+        window.draftPhotoData = '';
+      }
+      if (typeof window.draftDocs === 'undefined') {
+        window.draftDocs = { edu: null, eval: null, plan: null };
+      }
+
+      bindPhotoUpload('mPhotoInput', function (photoDataUrl) {
+        window.draftPhotoData = photoDataUrl;
+        if (typeof window.syncAttachmentUi === 'function') {
+          window.syncAttachmentUi();
+        }
+      });
+
+      const docInputs = [
+        ['mEduDocInput', 'edu'],
+        ['mEvalDocInput', 'eval'],
+        ['mPlanDocInput', 'plan']
+      ];
+
+      docInputs.forEach(function (pair) {
+        const inputId = pair[0];
+        const key = pair[1];
+        bindAttachmentDocument(inputId, key, function (docKey, docObj) {
+          window.draftDocs[docKey] = docObj;
+          if (typeof window.syncAttachmentUi === 'function') {
+            window.syncAttachmentUi();
+          }
+        });
+      });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initMemberAttachmentBindings);
+    } else {
+      initMemberAttachmentBindings();
+    }
+  })();
+  </script>
 </body>
 </html>
