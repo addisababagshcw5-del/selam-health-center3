@@ -8825,9 +8825,10 @@ PROJECT: Selam Health Center Smart Management System (Woreda 9)
     requireAdminFor
   };
 
-  attachExportAndEditGuards();
-  document.addEventListener("DOMContentLoaded", syncAdminUiState);
-  syncAdminUiState();
+  <script>
+attachExportAndEditGuards();
+document.addEventListener("DOMContentLoaded", syncAdminUiState);
+syncAdminUiState();
 </script>
 <script>
 (function attachRealtimeDbLiveSync() {
