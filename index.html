@@ -9499,5 +9499,441 @@ PROJECT: Selam Health Center Smart Management System (Woreda 9)
   document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", boot) : boot();
 })();
 </script>
+  <script>
+(function enableInstantRealtimeSync() {
+  "use strict";
+
+  const RTDB_ENDPOINT = window.RTDB_URL || "https://aappshch-default-rtdb.firebaseio.com";
+  const STATE_PATH = window.RTDB_ROOT_PATH || "selamHealthCenter/woreda9/smartAppState";
+  const LOCAL_KEY = "selam_hc_merged_smart_app_v1";
+
+  let rtdbInstance = null;
+  let stateRef = null;
+  let connectedRef = null;
+  let isRemoteApplying = false;
+  let syncTimer = null;
+
+  function setLiveBadge(connected) {
+    const label = connected
+      ? "ቀጥታ ግንኙነት (Realtime DB · aappshch)"
+      : "የአካባቢ ሁኔታ (Offline / Local)";
+
+    const textEl = document.getElementById("rtdbStatusText");
+    if (textEl) textEl.textContent = label;
+
+    const dotEl = document.getElementById("rtdbStatusDot");
+    if (dotEl) {
+      dotEl.classList.remove("bg-rose-400", "bg-emerald-400", "animate-pulse");
+      dotEl.classList.add(connected ? "bg-emerald-400" : "bg-rose-400");
+      if (connected) dotEl.classList.add("animate-pulse");
+    }
+
+    const badgeEl = document.getElementById("rtdbStatusBadge");
+    if (badgeEl) {
+      badgeEl.className = connected
+        ? "inline-flex items-center gap-2 rounded-full bg-emerald-500/20 border border-emerald-400/40 px-3 py-1 text-[11px] font-bold text-emerald-100"
+        : "inline-flex items-center gap-2 rounded-full bg-rose-500/15 border border-rose-400/30 px-3 py-1 text-[11px] font-bold text-rose-200";
+    }
+  }
+
+  function readLocalSnapshot() {
+    try {
+      const raw = localStorage.getItem(LOCAL_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (err) {
+      console.warn("Local read fallback:", err);
+    }
+    return null;
+  }
+
+  function writeLocalSnapshot(data) {
+    try {
+      localStorage.setItem(LOCAL_KEY, JSON.stringify(data));
+    } catch (err) {
+      console.warn("Local write warning:", err);
+    }
+  }
+
+  function refreshUiSafely() {
+    if (typeof window.renderAll === "function") {
+      window.renderAll();
+      return;
+    }
+    ["renderDashboard", "renderDirectory", "renderPayments", "renderOffboarding", "renderConferenceView"].forEach((fn) => {
+      if (typeof window[fn] === "function") {
+        try { window[fn](); } catch (_) {}
+      }
+    });
+  }
+
+  function pushNow(explicitPayload) {
+    if (!stateRef || isRemoteApplying) return;
+    const snap = explicitPayload || readLocalSnapshot();
+    if (!snap || typeof snap !== "object") return;
+
+    const nowIso = new Date().toISOString();
+    const cleanPayload = {
+      ...snap,
+      _updatedAt: nowIso,
+      _sourceDevice: navigator.userAgent.slice(0, 80),
+      _databaseUrl: RTDB_ENDPOINT
+    };
+
+    writeLocalSnapshot(cleanPayload);
+
+    stateRef.set(cleanPayload)
+      .then(() => {
+        const lastEl = document.getElementById("lastSyncTimeText");
+        if (lastEl) {
+          lastEl.textContent = "የመጨረሻ ማመሳሰል፦ " + new Date(nowIso).toLocaleTimeString("am-ET");
+        }
+      })
+      .catch((err) => {
+        console.warn("Realtime DB push error:", err);
+      });
+  }
+
+  function scheduleInstantPush(delayMs = 120) {
+    if (isRemoteApplying) return;
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(() => {
+      pushNow(readLocalSnapshot());
+    }, delayMs);
+  }
+
+  function hookLocalStorageAndForms() {
+    const origSetItem = localStorage.setItem.bind(localStorage);
+    localStorage.setItem = function (key, value) {
+      origSetItem(key, value);
+      if (key === LOCAL_KEY && !isRemoteApplying) {
+        scheduleInstantPush(100);
+      }
+    };
+
+    document.addEventListener("submit", () => {
+      if (!isRemoteApplying) scheduleInstantPush(120);
+    }, true);
+
+    document.addEventListener("change", (e) => {
+      if (isRemoteApplying) return;
+      const target = e.target;
+      if (!target) return;
+      if (target.closest("form, table, .view-section")) {
+        scheduleInstantPush(180);
+      }
+    }, true);
+
+    const manualBtn = document.getElementById("manualSyncBtn");
+    if (manualBtn) {
+      manualBtn.addEventListener("click", () => {
+        pushNow(readLocalSnapshot());
+        if (typeof window.showToast === "function") {
+          window.showToast("ውሂብ ወደ Realtime DB (aappshch) በቀጥታ ተመሳስሏል።");
+        }
+      });
+    }
+  }
+
+  function initLiveListener() {
+    if (!window.firebase || typeof window.firebase.database !== "function") {
+      setLiveBadge(false);
+      return;
+    }
+
+    if (!window.firebase.apps || !window.firebase.apps.length) {
+      window.firebase.initializeApp({
+        apiKey: window.__FIREBASE_CONFIG_AAPPSHC3__?.apiKey || "AIzaSyBZyt_tQtqOIt-Vt3FCI7WRDBZZ4mYb6Ig",
+        authDomain: "aappshch.firebaseapp.com",
+        databaseURL: RTDB_ENDPOINT,
+        projectId: "aappshch",
+        storageBucket: "aappshch.firebasestorage.app",
+        messagingSenderId: "698616666401",
+        appId: "1:698616666401:web:ab753e9de9d5b9beb14660"
+      });
+    }
+
+    rtdbInstance = window.firebase.database();
+    stateRef = rtdbInstance.ref(STATE_PATH);
+    connectedRef = rtdbInstance.ref(".info/connected");
+
+    connectedRef.on("value", (snap) => {
+      setLiveBadge(Boolean(snap.val()));
+    });
+
+    stateRef.on("value", (snapshot) => {
+      const remoteData = snapshot.val();
+      if (!remoteData || typeof remoteData !== "object") {
+        const localData = readLocalSnapshot();
+        if (localData) pushNow(localData);
+        return;
+      }
+
+      const localData = readLocalSnapshot();
+      const remoteTs = Date.parse(remoteData._updatedAt || 0) || 0;
+      const localTs = Date.parse(localData?._updatedAt || 0) || 0;
+
+      if (localTs > remoteTs + 400) {
+        pushNow(localData);
+        return;
+      }
+
+      isRemoteApplying = true;
+      try {
+        writeLocalSnapshot(remoteData);
+        refreshUiSafely();
+        const lastEl = document.getElementById("lastSyncTimeText");
+        if (lastEl && remoteData._updatedAt) {
+          lastEl.textContent = "የመጨረሻ ማመሳሰል፦ " + new Date(remoteData._updatedAt).toLocaleTimeString("am-ET");
+        }
+      } finally {
+        setTimeout(() => {
+          isRemoteApplying = false;
+        }, 160);
+      }
+    });
+  }
+
+  hookLocalStorageAndForms();
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initLiveListener);
+  } else {
+    initLiveListener();
+  }
+})();
+</script> 
+</body>
+</html>
+<script>
+(function enableInstantRealtimeSync() {
+  "use strict";
+
+  if (window.__SELAM_RTDB_SYNC_ACTIVE__) return;
+  window.__SELAM_RTDB_SYNC_ACTIVE__ = true;
+
+  const RTDB_ENDPOINT = window.RTDB_URL || "https://aappshch-default-rtdb.firebaseio.com";
+  const STATE_PATH = window.RTDB_ROOT_PATH || "selamHealthCenter/woreda9/smartAppState";
+  const LOCAL_KEY = "selam_hc_merged_smart_app_v1";
+
+  let rtdbInstance = null;
+  let stateRef = null;
+  let connectedRef = null;
+  let isRemoteApplying = false;
+  let syncTimer = null;
+  let lastPushedHash = "";
+
+  function setLiveBadge(connected) {
+    const label = connected
+      ? "ቀጥታ ግንኙነት (Realtime DB · aappshch)"
+      : "የአካባቢ ሁኔታ (Offline / Local)";
+
+    ["rtdbStatusText", "mainRtdbStatusText"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = label;
+    });
+
+    ["rtdbStatusDot", "mainRtdbStatusDot"].forEach((id) => {
+      const dot = document.getElementById(id);
+      if (!dot) return;
+      dot.classList.remove("bg-rose-400", "bg-emerald-400", "animate-pulse");
+      dot.classList.add(connected ? "bg-emerald-400" : "bg-rose-400");
+      if (connected) dot.classList.add("animate-pulse");
+    });
+
+    const badgeEl = document.getElementById("rtdbStatusBadge");
+    if (badgeEl) {
+      badgeEl.className = connected
+        ? "inline-flex items-center gap-2 rounded-full bg-emerald-500/20 border border-emerald-400/40 px-3 py-1 text-[11px] font-bold text-emerald-100"
+        : "inline-flex items-center gap-2 rounded-full bg-rose-500/15 border border-rose-400/30 px-3 py-1 text-[11px] font-bold text-rose-200";
+    }
+  }
+
+  function readLocalSnapshot() {
+    try {
+      const raw = localStorage.getItem(LOCAL_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (err) {
+      console.warn("Local read fallback:", err);
+    }
+    return null;
+  }
+
+  function writeLocalSnapshot(data) {
+    try {
+      localStorage.setItem(LOCAL_KEY, JSON.stringify(data));
+    } catch (err) {
+      console.warn("Local write warning:", err);
+    }
+  }
+
+  function refreshUiSafely() {
+    if (typeof window.renderAll === "function") {
+      window.renderAll();
+      return;
+    }
+    ["renderDashboard", "renderDirectory", "renderPayments", "renderOffboarding", "renderConferenceView"].forEach((fn) => {
+      if (typeof window[fn] === "function") {
+        try { window[fn](); } catch (_) {}
+      }
+    });
+  }
+
+  function computeDataSignature(obj) {
+    if (!obj || typeof obj !== "object") return "";
+    const copy = { ...obj };
+    delete copy._updatedAt;
+    delete copy._sourceDevice;
+    delete copy._databaseUrl;
+    return JSON.stringify(copy);
+  }
+
+  function pushNow(explicitPayload, force = false) {
+    if (!stateRef || isRemoteApplying) return;
+    const snap = explicitPayload || readLocalSnapshot();
+    if (!snap || typeof snap !== "object") return;
+
+    const sig = computeDataSignature(snap);
+    if (!force && sig && sig === lastPushedHash) return;
+
+    const nowIso = new Date().toISOString();
+    const cleanPayload = {
+      ...snap,
+      _updatedAt: nowIso,
+      _sourceDevice: navigator.userAgent.slice(0, 80),
+      _databaseUrl: RTDB_ENDPOINT
+    };
+
+    lastPushedHash = sig;
+    writeLocalSnapshot(cleanPayload);
+
+    stateRef.set(cleanPayload)
+      .then(() => {
+        const lastEl = document.getElementById("lastSyncTimeText");
+        if (lastEl) {
+          lastEl.textContent = "የመጨረሻ ማመሳሰል፦ " + new Date(nowIso).toLocaleTimeString("am-ET");
+        }
+      })
+      .catch((err) => {
+        console.warn("Realtime DB push error:", err);
+      });
+  }
+
+  function scheduleInstantPush(delayMs = 120, force = false) {
+    if (isRemoteApplying) return;
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(() => {
+      pushNow(readLocalSnapshot(), force);
+    }, delayMs);
+  }
+
+  function hookLocalStorageAndForms() {
+    const origSetItem = localStorage.setItem.bind(localStorage);
+    localStorage.setItem = function (key, value) {
+      origSetItem(key, value);
+      if (key === LOCAL_KEY && !isRemoteApplying) {
+        scheduleInstantPush(100, false);
+      }
+    };
+
+    document.addEventListener("submit", () => {
+      if (!isRemoteApplying) scheduleInstantPush(120, true);
+    }, true);
+
+    document.addEventListener("change", (e) => {
+      if (isRemoteApplying) return;
+      const target = e.target;
+      if (!target) return;
+      if (target.closest("form, table, .view-section")) {
+        scheduleInstantPush(180, false);
+      }
+    }, true);
+
+    const manualBtn = document.getElementById("manualSyncBtn");
+    if (manualBtn) {
+      manualBtn.addEventListener("click", () => {
+        pushNow(readLocalSnapshot(), true);
+        if (typeof window.showToast === "function") {
+          window.showToast("ውሂብ ወደ Realtime DB (aappshch) በቀጥታ ተመሳስሏል።");
+        }
+      });
+    }
+  }
+
+  function initLiveListener() {
+    if (!window.firebase || typeof window.firebase.database !== "function") {
+      setLiveBadge(false);
+      return;
+    }
+
+    if (!window.firebase.apps || !window.firebase.apps.length) {
+      window.firebase.initializeApp({
+        apiKey: window.__FIREBASE_CONFIG_AAPPSHC3__?.apiKey || "AIzaSyBZyt_tQtqOIt-Vt3FCI7WRDBZZ4mYb6Ig",
+        authDomain: "aappshch.firebaseapp.com",
+        databaseURL: RTDB_ENDPOINT,
+        projectId: "aappshch",
+        storageBucket: "aappshch.firebasestorage.app",
+        messagingSenderId: "698616666401",
+        appId: "1:698616666401:web:ab753e9de9d5b9beb14660"
+      });
+    }
+
+    rtdbInstance = window.firebase.database();
+    stateRef = rtdbInstance.ref(STATE_PATH);
+    connectedRef = rtdbInstance.ref(".info/connected");
+
+    if (typeof window.rtdbStateRef !== "undefined") {
+      window.rtdbStateRef = stateRef;
+    }
+
+    connectedRef.on("value", (snap) => {
+      setLiveBadge(Boolean(snap.val()));
+    });
+
+    stateRef.on("value", (snapshot) => {
+      const remoteData = snapshot.val();
+      if (!remoteData || typeof remoteData !== "object") {
+        const localData = readLocalSnapshot();
+        if (localData) pushNow(localData, true);
+        return;
+      }
+
+      const remoteSig = computeDataSignature(remoteData);
+      if (remoteSig && remoteSig === lastPushedHash) {
+        return;
+      }
+
+      const localData = readLocalSnapshot();
+      const remoteTs = Date.parse(remoteData._updatedAt || 0) || 0;
+      const localTs = Date.parse(localData?._updatedAt || 0) || 0;
+
+      if (localTs > remoteTs + 400) {
+        pushNow(localData, false);
+        return;
+      }
+
+      isRemoteApplying = true;
+      try {
+        lastPushedHash = remoteSig;
+        writeLocalSnapshot(remoteData);
+        refreshUiSafely();
+        const lastEl = document.getElementById("lastSyncTimeText");
+        if (lastEl && remoteData._updatedAt) {
+          lastEl.textContent = "የመጨረሻ ማመሳሰል፦ " + new Date(remoteData._updatedAt).toLocaleTimeString("am-ET");
+        }
+      } finally {
+        setTimeout(() => {
+          isRemoteApplying = false;
+        }, 180);
+      }
+    });
+  }
+
+  hookLocalStorageAndForms();
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initLiveListener);
+  } else {
+    initLiveListener();
+  }
+})();
+</script>
 </body>
 </html>
