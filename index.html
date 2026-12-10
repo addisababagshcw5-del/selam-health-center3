@@ -8725,13 +8725,10 @@ PROJECT: Selam Health Center Smart Management System (Woreda 9)
         if (target.dataset.adminControl === "true") return;
 
         if (isRestrictedAction && !isAdminLoggedIn()) {
-          event.preventDefault();
-          event.stopPropagation();
-          promptAdminLogin(text || "ይህን ተግባር ማከናወን");
-              },
-      true
-    );
-  }
+        event.preventDefault();
+        event.stopPropagation();
+        promptAdminLogin(text || "ይህን ተግባር ማከናወን", true);
+      }
 
   function syncAdminUiState() {
     const loggedIn = isAdminLoggedIn();
