@@ -9824,7 +9824,8 @@ PROJECT: Selam Health Center Smart Management System (Woreda 9)
         ? document.addEventListener("DOMContentLoaded", boot)
         : boot();
     })();
-         /* =========================
+ይህ የነበረ ነው ነው
+    /* =========================
        ተጨማሪ ባህሪያት፡ የCSV ማውረድ፣ የመዋጮ ክትትል ረዳት እና የአባል መታወቂያ ፕሪንት
        ========================= */
     function getMemberUnpaidMonths(memberId) {
@@ -9935,6 +9936,112 @@ PROJECT: Selam Health Center Smart Management System (Woreda 9)
       }
     }
 
+    /* =========================
+       የተሰረዙ አባላት እንዳይመለሱ መከላከያ እና ፈጣን ማስቀመጫ
+       ========================= */
+    const DELETED_MEMBERS_KEY = 'selam_hibret_deleted_member_ids_v1';
+
+    function getDeletedMemberIds() {
+      try {
+        const raw = localStorage.getItem(DELETED_MEMBERS_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed.map(String) : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function addDeletedMemberId(member) {
+      if (!member) return;
+      const ids = new Set(getDeletedMemberIds());
+      if (member.id !== undefined && member.id !== null && String(member.id) !== '') {
+        ids.add(String(member.id));
+      }
+      if (member.code !== undefined && member.code !== null && String(member.code) !== '') {
+        ids.add(String(member.code));
+      }
+      try {
+        localStorage.setItem(DELETED_MEMBERS_KEY, JSON.stringify([...ids]));
+      } catch (_) {}
+      if (typeof state === 'object' && state) {
+        state.deletedMemberIds = [...ids];
+      }
+    }
+
+    function purgeDeletedMembersFromState() {
+      if (typeof state !== 'object' || !state || !Array.isArray(state.members)) return;
+      const deletedSet = new Set([
+        ...getDeletedMemberIds(),
+        ...(Array.isArray(state.deletedMemberIds) ? state.deletedMemberIds.map(String) : [])
+      ]);
+      if (!deletedSet.size) return;
+      state.members = state.members.filter(m => {
+        if (!m) return false;
+        const idMatch = m.id !== undefined && m.id !== null && deletedSet.has(String(m.id));
+        const codeMatch = m.code !== undefined && m.code !== null && deletedSet.has(String(m.code));
+        return !idMatch && !codeMatch;
+      });
+    }
+
+    function persistAfterMemberDelete(deletedMember) {
+      addDeletedMemberId(deletedMember);
+      purgeDeletedMembersFromState();
+      if (typeof saveLocalState === 'function') {
+        try { saveLocalState(); } catch (_) {}
+      }
+      if (typeof pushStateToFirebase === 'function') {
+        try { pushStateToFirebase(); } catch (_) {}
+      }
+      if (typeof renderAll === 'function') {
+        try { renderAll(); } catch (_) {}
+      }
+    }
+
+    (function hookMemberDeletePersistence() {
+      const attach = () => {
+        const dirContainer = document.getElementById('view-directory') || document.body;
+        if (!dirContainer || dirContainer.dataset.deleteHookBound) return;
+        dirContainer.dataset.deleteHookBound = '1';
+
+        dirContainer.addEventListener('click', (e) => {
+          const btn = e.target.closest('button, a, [role="button"]');
+          if (!btn) return;
+          const label = `${btn.textContent || ''} ${btn.title || ''} ${btn.getAttribute('aria-label') || ''} ${btn.dataset.action || ''}`;
+          const isDeleteBtn = /delete|remove|ሰርዝ|አጥፋ|መሰረዝ/i.test(label) || btn.classList.contains('delete-member-btn');
+          if (!isDeleteBtn) return;
+
+          const rowOrCard = btn.closest('tr, [data-member-id], [data-id], .member-card, .member-item');
+          const rawId = rowOrCard?.dataset?.memberId || rowOrCard?.dataset?.id || btn.dataset?.memberId || btn.dataset?.id || '';
+          const members = (typeof state !== 'undefined' && Array.isArray(state?.members)) ? state.members : [];
+          const targetMember = members.find(m =>
+            String(m.id) === String(rawId) ||
+            String(m.code) === String(rawId) ||
+            (rowOrCard && (rowOrCard.textContent || '').includes(String(m.fullName || m.name || '').trim()) && String(m.fullName || m.name || '').trim().length > 1)
+          );
+
+          setTimeout(() => {
+            persistAfterMemberDelete(targetMember || { id: rawId });
+          }, 120);
+        }, true);
+
+        const origRenderAll = typeof window.renderAll === 'function' ? window.renderAll : null;
+        if (origRenderAll && !origRenderAll._purgesDeleted) {
+          const wrappedRenderAll = function () {
+            purgeDeletedMembersFromState();
+            return origRenderAll.apply(this, arguments);
+          };
+          wrappedRenderAll._purgesDeleted = true;
+          window.renderAll = wrappedRenderAll;
+        }
+      };
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', attach);
+      } else {
+        attach();
+      }
+    })();
+
     window.getMemberUnpaidMonths = getMemberUnpaidMonths;
     window.exportMembersCsv = exportMembersCsv;
     window.printMemberCard = printMemberCard;
@@ -9952,7 +10059,40 @@ PROJECT: Selam Health Center Smart Management System (Woreda 9)
       } else {
         attach();
       }
-    })(); 
-  </script>
+    })();
+        /* =========================
+       በኮምፒውተር እና በሞባይል መካከል መረጃን በግልጽ ማመሳሰያ (Force Sync)
+       ========================= */
+    async function forceSyncFromCloudNow() {
+      if (typeof pullStateFromFirebase === 'function') {
+        await pullStateFromFirebase(true);
+      }
+      if (typeof purgeDeletedMembersFromState === 'function') {
+        purgeDeletedMembersFromState();
+      }
+      if (typeof saveLocalState === 'function') {
+        try { saveLocalState(); } catch (_) {}
+      }
+      if (typeof renderAll === 'function') {
+        try { renderAll(); } catch (_) {}
+      }
+    }
+
+    async function forcePushToCloudNow() {
+      if (typeof purgeDeletedMembersFromState === 'function') {
+        purgeDeletedMembersFromState();
+      }
+      if (typeof saveLocalState === 'function') {
+        try { saveLocalState(); } catch (_) {}
+      }
+      if (typeof pushStateToFirebase === 'function') {
+        await pushStateToFirebase();
+      }
+    }
+
+    window.forceSyncFromCloudNow = forceSyncFromCloudNow;
+    window.forcePushToCloudNow = forcePushToCloudNow;
+ </script>
 </body>
 </html>
+    
