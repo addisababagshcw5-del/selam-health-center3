@@ -10094,5 +10094,3166 @@ PROJECT: Selam Health Center Smart Management System (Woreda 9)
     window.forcePushToCloudNow = forcePushToCloudNow;
  </script>
 </body>
+  <script>
+    (function () {
+      "use strict";
+
+      const VIEW_TITLES = {
+        "view-dashboard": "ዳሽቦርድ",
+        "view-directory": "የአባላት ሙሉ ዝርዝር",
+        "view-supporters": "ደጋፊ አባላት መረጃ",
+        "view-leadership": "የህብረት አመራር",
+        "view-payments": "ወርሃዊ ክፍያ",
+        "view-offboarding": "የአባላት ማሰናበቻ",
+        "view-core-leadership": "ኮር አመራርነት መለያ እና የህብረት ኃላፊነት ቅጽ",
+        "view-joint-liability": "የህብረት ኃላፊነት (በእጅ መሙያ)",
+        "view-family-discussion": "የቤተሰብ ውይይት",
+        "view-hibret-discussion": "የህብረት ውይይት",
+        "view-conference": "ኮንፈረንስ፣ አጀንዳና ሪፖርት",
+        "view-discussion-summary": "የውይይት ማጠቃለያ",
+        "view-manual-report": "በእጅ ሪፖርት ማውጫ",
+        "view-family-groups": "ቤተሰብ 1–6 እና ቁጥር",
+        "view-firestore-sync": "Realtime / Firestore ማመሳሰል",
+        "view-backup": "መጠባበቂያ (JSON)"
+      };
+
+      const PORTAL_LANG_KEY = "selam_hc_merged_lang_v1";
+      const PORTAL_TRANSLATIONS = {
+        am: {
+          subTitle: "የጉለሌ ክፍለ ከተማ ወረዳ 9 የሰላም ጤና ጣብያ የብልፅግና ህብረት ስማርት አፕ",
+          heroTitle: "የጉለሌ ክፍለ ከተማ ወረዳ 9 የሰላም ጤና ጣብያ የብልፅግና ህብረት ስማርት አፕ",
+          langLabel: "ቋንቋ:"
+        },
+        om: {
+          subTitle: "Buufata Fayyaa Salaam — Kutaa Magaalaa Gullallee Aanaa 9 Smart App",
+          heroTitle: "Buufata Fayyaa Salaam — Galmee Miseensaa, Buusii fi Hirmaannaa (Maatii 1–6)",
+          langLabel: "Afaan:"
+        },
+        ti: {
+          subTitle: "ጣብያ ጥዕና ሰላም — ክፍለ ከተማ ጉለለ ወረዳ 9 ስማርት ኣፕ",
+          heroTitle: "ጣብያ ጥዕና ሰላም — መዝገብ ኣባላት፣ ወፈያን ተሳትፎን (ስድራ 1–6)",
+          langLabel: "ቋንቋ:"
+        },
+        so: {
+          subTitle: "Xarunta Caafimaadka Salaam — Degmada Gulele Waaxda 9 Smart App",
+          heroTitle: "Xarunta Caafimaadka Salaam — Diiwaanka Xubnaha, Qaraanka & Imaanshaha (Qoys 1–6)",
+          langLabel: "Luqadda:"
+        },
+        aa: {
+          subTitle: "Salaam Fayya Buqre — Gullallee Sub-City Woreda 9 Smart App",
+          heroTitle: "Salaam Fayya Buqre — Ayroosaa Maro, Gabaa Kee Butka Gexa (Buqre 1–6)",
+          langLabel: "Afa:"
+        },
+        en: {
+          subTitle: "Selam Health Center — Gulele Sub-City Woreda 9 Smart Registry & Dues App",
+          heroTitle: "Selam Health Center — Member Registry, Contributions, Conference & Forums (Beteseb 1–6)",
+          langLabel: "Language:"
+        }
+      };
+
+      const UI_LOCALE_TEXT = {
+        am: {
+          views: { ...VIEW_TITLES },
+          nav: { ...VIEW_TITLES },
+          kpis: {
+            totalMembers: "ጠቅላላ አባላት",
+            totalSalary: "ጠቅላላ የተጣራ ደመወዝ",
+            totalContrib: "ጠቅላላ ወርሃዊ መዋጮ",
+            discussions: "የውይይት መዝገቦች",
+            conference: "ኮንፈረንስ አጀንዳ / ተሳታፊ",
+            offboarded: "የተሰናበቱ አባላት"
+          },
+          topAddMember: "+ አዲስ አባል መዝግብ",
+          topExportCsv: "⬇ CSV አውርድ",
+          topPrint: "🖨 ከሎጎ ጋር አትም",
+          topPhonetic: "⌨️ የአማርኛ መተየቢያ"
+        },
+        om: {
+          views: { ...VIEW_TITLES, "view-dashboard": "Daashboordii", "view-directory": "Galmee Miseensotaa Guutuu" },
+          nav: { ...VIEW_TITLES, "view-dashboard": "Daashboordii", "view-directory": "Galmee Miseensotaa Guutuu" },
+          kpis: {
+            totalMembers: "Waliigala Miseensotaa",
+            totalSalary: "Waliigala Mindaa Saafaa",
+            totalContrib: "Waliigala Buusii Ji'aa",
+            discussions: "Galmee Marii",
+            conference: "Ajandaa / Hirmaattota",
+            offboarded: "Miseensota Gaggeeffaman"
+          },
+          topAddMember: "+ Miseensa Haaraa Galmeessi",
+          topExportCsv: "⬇ CSV Buufadhu",
+          topPrint: "🖨 Maxxansi (Logo Waliin)",
+          topPhonetic: "⌨️ Barreessituu Afaanii"
+        },
+        ti: {
+          views: { ...VIEW_TITLES },
+          nav: { ...VIEW_TITLES },
+          kpis: {
+            totalMembers: "ጠቕላላ ኣባላት",
+            totalSalary: "ጠቕላላ ዝተጻረየ ደሞዝ",
+            totalContrib: "ጠቕላላ ወርሓዊ ወፈያ",
+            discussions: "መዝገብ ዘተታት",
+            conference: "ኣጀንዳ / ተሳታፊ",
+            offboarded: "ዝተሰናበቱ ኣባላት"
+          },
+          topAddMember: "+ ሓድሽ ኣባል መዝግብ",
+          topExportCsv: "⬇ CSV ኣውርድ",
+          topPrint: "🖨 ምስ ሎጎ ሕተም",
+          topPhonetic: "⌨️ መተሓሓዚ ፊደላት"
+        },
+        so: {
+          views: { ...VIEW_TITLES },
+          nav: { ...VIEW_TITLES },
+          kpis: {
+            totalMembers: "Wadarta Xubnaha",
+            totalSalary: "Wadarta Mushaharka Saafiga",
+            totalContrib: "Wadarta Qaraanka Bisha",
+            discussions: "Diiwaanka Wadahadallada",
+            conference: "Ajendaha / Ka-qaybgalayaasha",
+            offboarded: "Xubnaha Baxay"
+          },
+          topAddMember: "+ Ku Dar Xubin Cusub",
+          topExportCsv: "⬇ Soo Degso CSV",
+          topPrint: "🖨 Daabaco (Logo Wata)",
+          topPhonetic: "⌨️ Qoraalka Amharic"
+        },
+        aa: {
+          views: { ...VIEW_TITLES },
+          nav: { ...VIEW_TITLES },
+          kpis: {
+            totalMembers: "Duudda Maro",
+            totalSalary: "Duudda Kaffo Saafaa",
+            totalContrib: "Duudda Alsaa Gabaa",
+            discussions: "Yaabbi Mixxigga",
+            conference: "Ajandaa / Butka Gexa",
+            offboarded: "Gexxa Maro"
+          },
+          topAddMember: "+ Qusba Maro Mixxi",
+          topExportCsv: "⬇ CSV Oobise",
+          topPrint: "🖨 Logo Lih Ruxsi",
+          topPhonetic: "⌨️ Amharic Qagita"
+        },
+        en: {
+          views: { ...VIEW_TITLES, "view-dashboard": "Dashboard", "view-directory": "Full Member Directory" },
+          nav: { ...VIEW_TITLES, "view-dashboard": "Dashboard", "view-directory": "Full Member Directory" },
+          kpis: {
+            totalMembers: "Total Members",
+            totalSalary: "Total Net Salary",
+            totalContrib: "Total Monthly Dues",
+            discussions: "Discussion Records",
+            conference: "Agendas / Attendees",
+            offboarded: "Offboarded Members"
+          },
+          topAddMember: "+ Add Member",
+          topExportCsv: "⬇ Export CSV",
+          topPrint: "🖨 Print with Logo",
+          topPhonetic: "⌨️ Amharic Typing"
+        }
+      };
+
+      const STORAGE_KEY = "selam_hc_merged_smart_app_v1";
+      const LOGO_KEY = "selam_hc_merged_logo_v1";
+      const ROLE_KEY = "selam_hc_w9_active_role_v1";
+      const LEGACY_KEYS = [
+        "selam_hc_smart_app_v1",
+        "selam_health_center_smart_app_v1",
+        "selam_hc_v1",
+        "gulele_w9_selam_hc_v1",
+        "gulele_w9_selam_hc_prosperity_aappshc2_v1"
+      ];
+      const RTDB_URL = "https://aappshch-default-rtdb.firebaseio.com";
+      const RTDB_ROOT_PATH = "selamHealthCenter/woreda9/smartAppState";
+      window.RTDB_URL = RTDB_URL;
+      window.RTDB_ROOT_PATH = RTDB_ROOT_PATH;
+
+      function toEthiopianDate(gregDate = new Date()) {
+        const ethMonths = [
+          "መስከረም", "ጥቅምት", "ኅዳር", "ታህሳስ",
+          "ጥር", "የካቲት", "መጋቢት", "ሚያዝያ",
+          "ግንቦት", "ሰኔ", "ሐምሌ", "ነሐሴ", "ጳጉሜ"
+        ];
+        const y = gregDate.getFullYear();
+        const m = gregDate.getMonth() + 1;
+        const d = gregDate.getDate();
+
+        const a = Math.floor((14 - m) / 12);
+        const yAdj = y + 4800 - a;
+        const mAdj = m + 12 * a - 3;
+        const jdn =
+          d +
+          Math.floor((153 * mAdj + 2) / 5) +
+          365 * yAdj +
+          Math.floor(yAdj / 4) -
+          Math.floor(yAdj / 100) +
+          Math.floor(yAdj / 400) -
+          32045;
+
+        const ethEpoch = 1723856;
+        const r = (jdn - ethEpoch) % 1461;
+        const n = (r % 365) + 365 * Math.floor(r / 1460);
+
+        const ethYear =
+          4 * Math.floor((jdn - ethEpoch) / 1461) +
+          Math.floor(r / 365) -
+          Math.floor(r / 1460);
+        const ethMonth = Math.floor(n / 30) + 1;
+        const ethDay = (n % 30) + 1;
+
+        const monthName = ethMonths[ethMonth - 1] || "";
+        const pad2 = (num) => String(num).padStart(2, "0");
+
+        return {
+          year: ethYear,
+          month: ethMonth,
+          day: ethDay,
+          monthName,
+          slashFormat: `${monthName} ${ethDay}/${pad2(ethMonth)}/${ethYear}`
+        };
+      }
+
+      function todayEthStr() {
+        return toEthiopianDate(new Date()).slashFormat;
+      }
+
+      function todayIsoStr() {
+        return todayEthStr();
+      }
+
+      const SAMPLE_MEMBERS = [
+        {
+          id: "m-1",
+          code: "AAPP-G9-001",
+          subcity: "ጉለሌ",
+          woreda: "9",
+          houseNo: "104",
+          name: "ሃና በላይ",
+          englishName: "Hana Belay",
+          motherName: "ወ/ሮ አበባ ተስፋዬ",
+          phone: "0911223344",
+          fayda: "FAY-100201",
+          gender: "ሴት",
+          family: "1",
+          education: "BSC",
+          ethnicity: "አማራ",
+          role: "ሰብሳቢ",
+          hibret: "ፅ/ቤት ሠላም ጤና ጣብያ",
+          salary: 14500,
+          contrib: 580,
+          membershipLevel: "ሙሉ አባል",
+          registeredDate: "2025-01-10",
+          photo: "",
+          docs: { edu: null, eval: null, plan: null }
+        },
+        {
+          id: "m-2",
+          code: "AAPP-G9-002",
+          subcity: "ጉለሌ",
+          woreda: "9",
+          houseNo: "218",
+          name: "ታሪኩ ገመቹ",
+          englishName: "Tariku Gemechu",
+          motherName: "ወ/ሮ ጫልቱ ቦንሳ",
+          phone: "0912334455",
+          fayda: "FAY-100202",
+          gender: "ወንድ",
+          family: "2",
+          education: "ማስተርስ",
+          ethnicity: "ኦሮሞ",
+          role: "ም/ሰብሳቢ",
+          hibret: "የሰላም ጤና ጣብያ ህብረት",
+          salary: 18200,
+          contrib: 728,
+          membershipLevel: "ሙሉ አባል",
+          registeredDate: "2024-11-15",
+          photo: "",
+          docs: { edu: null, eval: null, plan: null }
+        },
+        {
+          id: "m-3",
+          code: "AAPP-G9-003",
+          subcity: "ጉለሌ",
+          woreda: "9",
+          houseNo: "309",
+          name: "ሰላማዊት ካሳ",
+          englishName: "Selamawit Kassa",
+          motherName: "ወ/ሮ ትዕግስት ኃይሉ",
+          phone: "0913445566",
+          fayda: "FAY-100203",
+          gender: "ሴት",
+          family: "3",
+          education: "ዲፕሎማ",
+          ethnicity: "ጉራጌ",
+          role: "ፀሐፊ",
+          hibret: "የሰላም ጤና ጣብያ ህብረት",
+          salary: 11200,
+          contrib: 448,
+          membershipLevel: "ሙሉ አባል",
+          registeredDate: "2025-02-01",
+          photo: "",
+          docs: { edu: null, eval: null, plan: null }
+        },
+        {
+          id: "m-4",
+          code: "AAPP-G9-004",
+          subcity: "ጉለሌ",
+          woreda: "9",
+          houseNo: "412",
+          name: "ዳዊት መኮንን",
+          englishName: "Dawit Mekonnen",
+          motherName: "ወ/ሮ ብርሃኔ አሰፋ",
+          phone: "0914556677",
+          fayda: "FAY-100204",
+          gender: "ወንድ",
+          family: "4",
+          education: "BA",
+          ethnicity: "ትግራይ",
+          role: "ገ/ያዥ",
+          hibret: "የሰላም ጤና ጣብያ ህብረት",
+          salary: 13800,
+          contrib: 552,
+          membershipLevel: "ሙሉ አባል",
+          registeredDate: "2024-12-20",
+          photo: "",
+          docs: { edu: null, eval: null, plan: null }
+        },
+        {
+          id: "m-5",
+          code: "AAPP-G9-005",
+          subcity: "ጉለሌ",
+          woreda: "9",
+          houseNo: "507",
+          name: "መቅደስ ተሾመ",
+          englishName: "Mekdes Teshome",
+          motherName: "ወ/ሮ ወርቅነሽ ዳኛቸው",
+          phone: "0915667788",
+          fayda: "FAY-100205",
+          gender: "ሴት",
+          family: "5",
+          education: "LEVEL 4",
+          ethnicity: "ወላይታ",
+          role: "መደበኛ አባል",
+          hibret: "የሰላም ጤና ጣብያ ህብረት",
+          salary: 9600,
+          contrib: 384,
+          membershipLevel: "ደጋፊ አባል",
+          registeredDate: "2025-01-05",
+          photo: "",
+          docs: { edu: null, eval: null, plan: null }
+        },
+        {
+          id: "m-6",
+          code: "AAPP-G9-006",
+          subcity: "ጉለሌ",
+          woreda: "9",
+          houseNo: "615",
+          name: "ቢንያም አለሙ",
+          englishName: "Binyam Alemu",
+          motherName: "ወ/ሮ ዘነበች ግዛው",
+          phone: "0916778899",
+          fayda: "FAY-100206",
+          gender: "ወንድ",
+          family: "6",
+          education: "BSC",
+          ethnicity: "ሲዳማ",
+          role: "የህብረት አመራር",
+          hibret: "የሰላም ጤና ጣብያ ህብረት",
+          salary: 15400,
+          contrib: 616,
+          membershipLevel: "ሙሉ አባል",
+          registeredDate: "2025-03-10",
+          photo: "",
+          docs: { edu: null, eval: null, plan: null }
+        }
+      ];
+
+      const firebaseConfig = {
+        apiKey: "AIzaSyBZyt_tQtqOIt-Vt3FCI7WRDBZZ4mYb6Ig",
+        authDomain: "aappshch.firebaseapp.com",
+        databaseURL: "https://aappshch-default-rtdb.firebaseio.com",
+        projectId: "aappshch",
+        storageBucket: "aappshch.firebasestorage.app",
+        messagingSenderId: "698616666401",
+        appId: "1:698616666401:web:ab753e9de9d5b9beb14660",
+        measurementId: "G-SK9PTSYD56"
+      };
+
+      const rtdbConfig = {
+        apiKey: firebaseConfig.apiKey,
+        authDomain: firebaseConfig.authDomain,
+        databaseURL: firebaseConfig.databaseURL,
+        projectId: firebaseConfig.projectId,
+        storageBucket: firebaseConfig.storageBucket,
+        messagingSenderId: firebaseConfig.messagingSenderId,
+        appId: firebaseConfig.appId
+      };
+
+      let rtdbInstance = null;
+      try {
+        if (typeof window.firebase !== "undefined" && window.firebase.apps) {
+          if (!window.firebase.apps.length) {
+            window.firebase.initializeApp(firebaseConfig);
+          }
+          rtdbInstance = window.firebase.database();
+        }
+        window.__FIREBASE_CONFIG_AAPPSHC3__ = firebaseConfig;
+        window.__RTDB_CONFIG_AAPPSHC3__ = rtdbConfig;
+      } catch (err) {
+        console.warn("Firebase initialization note:", err);
+      }
+
+      function createDefaultState() {
+        return {
+          members: SAMPLE_MEMBERS.map((m) => ({ ...m, docs: { ...m.docs } })),
+          payments: {},
+          familyDiscussions: [
+            {
+              id: "fd-1",
+              family: "1",
+              date: "10/04/2019",
+              topic: "የወርሃዊ መዋጮ አሰባሰብ እና የቤተሰብ ቅንጅት",
+              agenda: "ሁሉም አባላት ወርሃዊ መዋጮ በወቅቱ እንዲከፍሉ እና የቤተሰብ ውይይት መርሃ ግብር እንዲጠናከር ተወስኗል።"
+            }
+          ],
+          hibretDiscussions: [
+            {
+              id: "hd-1",
+              group: "የህብረት አመራር",
+              date: "14/04/2019",
+              topic: "የህብረት የዕቅድ አፈጻጸም ግምገማ",
+              agenda: "የቤተሰብ 1–6 የስራ እንቅስቃሴ ተገምግሞ የአገልግሎት ጥራትን ለማሻሻል የጋራ አቅጣጫ ተይዟል።"
+            }
+          ],
+          conferenceAgendas: [
+            {
+              id: "ag-1",
+              title: "የ2019 ዓ.ም. የጤና ጣቢያ ህብረት ኮንፈረንስ ዋና አጀንዳ",
+              presenter: "የህብረት አመራር ኮሚቴ",
+              date: "22/04/2019",
+              group: "ጠቅላላ ህብረት",
+              priority: "ዋና አጀንዳ",
+              points: "1. የኮንፈረንስ መግቢያና የዕቅድ ክለሳ\n2. የቤተሰብ 1–6 ተሳትፎና የመዋጮ አፈጻጸም\n3. የአገልግሎት አሰጣጥ ማሻሻያ ነጥቦች",
+              decision: "በየወሩ የክትትልና ግምገማ ሪፖርት ይቀርባል።"
+            }
+          ],
+          conferenceRecords: [
+            {
+              id: "cr-1",
+              memberId: "m-1",
+              memberName: "ሃና በላይ",
+              group: "ቤተሰብ 1",
+              venue: "የወረዳ 9 የሰላም ጤና ጣቢያ ህብረት ኮንፈረንስ",
+              date: "22/04/2019",
+              status: "የተገኘ / ተሳታፊ",
+              notes: "በንቃት ተሳትፈዋል"
+            }
+          ],
+          offboardedMembers: [],
+          lastImportSnapshot: null,
+          familyAttendance: {},
+          hibretAttendance: {},
+          jointLiability: {
+            meta: {
+              date: "",
+              time: "",
+              venue: "",
+              familyNo: "",
+              groupName: "",
+              totalMembers: "",
+              agreementText:
+                "እኛ ከዚህ በታች ስማችን፣ የፋይዳ/መታወቂያ ቁጥራችን፣ የትምህርትና የሥራ መረጃችን እንዲሁም ፊርማችን የሰፈረው የህብረት አባላት፤ በህብረታችን ውስጥ ለምንወስዳቸው ኃላፊነቶች፣ ሥራዎች እና ግዴታዎች እያንዳንዳችን በህብረት እና በነጠላ (Jointly and Severally) ተጠያቂ ለመሆን ተስማምተናል። ከአባላት አንዱ ግዴታውን ቢያጓድል ወይም ቢያቋርጥ ቀሪዎቹ አባላት ኃላፊነቱን በህብረት ለመሸፈን በፊርማችን እናረጋግጣለን።"
+            },
+            rows: Array.from({ length: 10 }, (_, idx) => ({
+              no: String(idx + 1),
+              fullName: "",
+              faydaId: "",
+              education: "",
+              jobRole: "",
+              phone: "",
+              signature: ""
+            }))
+          },
+          coreLeadership: {
+            selectedCoreMembers: [],
+            attendedLeaders: []
+          },
+          coreFormMeta: {
+            date: "",
+            time: "",
+            venue: "",
+            familyNo: "",
+            agenda: "1. ኮር አባላትን የመለየት",
+            levels: [false, false, false, false]
+          },
+          syncHub: {
+            members: [],
+            payments: [],
+            messages: []
+          }
+        };
+      }
+
+      function calculateContributionBySalary(salary) {
+        const sal = Number(salary) || 0;
+        if (sal <= 0) return 0;
+        let rate = 0.02;
+        if (sal < 4000) {
+          rate = 0.006;
+        } else if (sal <= 5000) {
+          rate = 0.008;
+        } else if (sal <= 6000) {
+          rate = 0.01;
+        } else if (sal <= 7000) {
+          rate = 0.012;
+        } else if (sal <= 8000) {
+          rate = 0.014;
+        } else if (sal <= 9000) {
+          rate = 0.016;
+        } else if (sal <= 10000) {
+          rate = 0.018;
+        } else {
+          rate = 0.02;
+        }
+        return Math.round(sal * rate * 100) / 100;
+      }
+
+      function getContributionRatePercent(salary) {
+        const sal = Number(salary) || 0;
+        if (sal <= 0) return 0;
+        if (sal < 4000) return 0.6;
+        if (sal <= 5000) return 0.8;
+        if (sal <= 6000) return 1;
+        if (sal <= 7000) return 1.2;
+        if (sal <= 8000) return 1.4;
+        if (sal <= 9000) return 1.6;
+        if (sal <= 10000) return 1.8;
+        return 2;
+      }
+
+      function normalizeMember(raw, index = 0) {
+        const m = raw && typeof raw === "object" ? raw : {};
+        const subcity = String(m.subcity || "ጉለሌ").trim() || "ጉለሌ";
+        const woreda = String(m.woreda || "9").trim() || "9";
+        const houseNo = String(m.houseNo || "").trim();
+        const salary = Number(m.salary) || 0;
+        const computedContrib =
+          m.contrib !== undefined && m.contrib !== null && m.contrib !== ""
+            ? Number(m.contrib) || 0
+            : calculateContributionBySalary(salary);
+        const level =
+          m.membershipLevel === "ደጋፊ አባል" || m.membershipLevel === "ደጋፊ"
+            ? "ደጋፊ አባል"
+            : m.membershipLevel === "እጩ አባል" || m.membershipLevel === "እጩ"
+            ? "እጩ አባል"
+            : "ሙሉ አባል";
+
+        return {
+          id: String(m.id || `m-${Date.now()}-${index}`),
+          code: String(m.code || `AAPP-G9-${String(index + 1).padStart(3, "0")}`).trim(),
+          subcity,
+          woreda,
+          houseNo,
+          name: String(m.name || "").trim(),
+          englishName: String(m.englishName || "").trim(),
+          motherName: String(m.motherName || "").trim(),
+          phone: String(m.phone || "").trim(),
+          fayda: String(m.fayda || "").trim(),
+          partyId: String(m.partyId || "").trim(),
+          gender: m.gender === "ሴት" ? "ሴት" : "ወንድ",
+          family: ["1", "2", "3", "4", "5", "6"].includes(String(m.family))
+            ? String(m.family)
+            : "1",
+          education: String(m.education || "BSC").trim() || "BSC",
+          educationType: String(m.educationType || "").trim(),
+          ethnicity: String(m.ethnicity || "ሌላ").trim() || "ሌላ",
+          role: String(m.role || "መደበኛ አባል").trim() || "መደበኛ አባል",
+          hibret: String(m.hibret || "የሰላም ጤና ጣብያ ህብረት").replace(/\s+/g, " ").trim() || "የሰላም ጤና ጣብያ ህብረት",
+          salary,
+          contrib: computedContrib,
+          membershipLevel: level,
+          recruiter: String(m.recruiter || "").trim(),
+          registeredDate: String(m.registeredDate || todayIsoStr()).slice(0, 10),
+          photo: typeof m.photo === "string" ? m.photo : "",
+          docs: {
+            edu: m.docs && m.docs.edu ? m.docs.edu : null,
+            eval: m.docs && m.docs.eval ? m.docs.eval : null,
+            plan: m.docs && m.docs.plan ? m.docs.plan : null
+          }
+        };
+      }
+
+      function normalizeState(raw) {
+        const base = createDefaultState();
+        if (!raw || typeof raw !== "object") return base;
+
+        const members = Array.isArray(raw.members)
+          ? raw.members
+              .map((item, idx) => {
+                const source = item && typeof item === "object" ? item : {};
+                const hibretValue =
+                  source.hibret || source.hibretName || source.hibret_name || source.groupName || source.group;
+                return normalizeMember({ ...source, hibret: hibretValue || "የሰላም ጤና ጣብያ ህብረት" }, idx);
+              })
+              .filter((m) => m.name)
+          : base.members;
+
+        const jlRaw = raw.jointLiability && typeof raw.jointLiability === "object" ? raw.jointLiability : {};
+        const jlRowsRaw = Array.isArray(jlRaw.rows) ? jlRaw.rows : base.jointLiability.rows;
+        const jlRows = jlRowsRaw.map((r, i) => ({
+          no: String((r && r.no) || i + 1),
+          fullName: String((r && r.fullName) || ""),
+          faydaId: String((r && r.faydaId) || ""),
+          education: String((r && r.education) || ""),
+          jobRole: String((r && r.jobRole) || ""),
+          phone: String((r && r.phone) || ""),
+          signature: String((r && r.signature) || "")
+        }));
+        while (jlRows.length < 10) {
+          jlRows.push({
+            no: String(jlRows.length + 1),
+            fullName: "",
+            faydaId: "",
+            education: "",
+            jobRole: "",
+            phone: "",
+            signature: ""
+          });
+        }
+
+        const coreRaw = raw.coreLeadership && typeof raw.coreLeadership === "object" ? raw.coreLeadership : {};
+        const coreFormMetaRaw = raw.coreFormMeta && typeof raw.coreFormMeta === "object" ? raw.coreFormMeta : {};
+        const syncHubRaw = raw.syncHub && typeof raw.syncHub === "object" ? raw.syncHub : {};
+
+        return {
+          ...base,
+          ...raw,
+          members,
+          payments: raw.payments && typeof raw.payments === "object" ? raw.payments : {},
+          familyDiscussions: Array.isArray(raw.familyDiscussions)
+            ? raw.familyDiscussions
+            : base.familyDiscussions,
+          hibretDiscussions: Array.isArray(raw.hibretDiscussions)
+            ? raw.hibretDiscussions
+            : base.hibretDiscussions,
+          conferenceAgendas: Array.isArray(raw.conferenceAgendas)
+            ? raw.conferenceAgendas
+            : base.conferenceAgendas,
+          conferenceRecords: Array.isArray(raw.conferenceRecords)
+            ? raw.conferenceRecords
+            : base.conferenceRecords,
+          offboardedMembers: Array.isArray(raw.offboardedMembers) ? raw.offboardedMembers : [],
+          lastImportSnapshot:
+            raw.lastImportSnapshot && typeof raw.lastImportSnapshot === "object"
+              ? raw.lastImportSnapshot
+              : null,
+          familyAttendance:
+            raw.familyAttendance && typeof raw.familyAttendance === "object"
+              ? raw.familyAttendance
+              : {},
+          hibretAttendance:
+            raw.hibretAttendance && typeof raw.hibretAttendance === "object"
+              ? raw.hibretAttendance
+              : {},
+          jointLiability: {
+            meta: {
+              ...base.jointLiability.meta,
+              ...(jlRaw.meta && typeof jlRaw.meta === "object" ? jlRaw.meta : {})
+            },
+            rows: jlRows
+          },
+          coreLeadership: {
+            selectedCoreMembers: Array.isArray(coreRaw.selectedCoreMembers)
+              ? coreRaw.selectedCoreMembers
+              : [],
+            attendedLeaders: Array.isArray(coreRaw.attendedLeaders)
+              ? coreRaw.attendedLeaders
+              : []
+          },
+          coreFormMeta: {
+            ...base.coreFormMeta,
+            ...coreFormMetaRaw,
+            levels: Array.isArray(coreFormMetaRaw.levels)
+              ? [
+                  Boolean(coreFormMetaRaw.levels[0]),
+                  Boolean(coreFormMetaRaw.levels[1]),
+                  Boolean(coreFormMetaRaw.levels[2]),
+                  Boolean(coreFormMetaRaw.levels[3])
+                ]
+              : [false, false, false, false]
+          },
+          syncHub: {
+            members: Array.isArray(syncHubRaw.members) ? syncHubRaw.members : [],
+            payments: Array.isArray(syncHubRaw.payments) ? syncHubRaw.payments : [],
+            messages: Array.isArray(syncHubRaw.messages) ? syncHubRaw.messages : []
+          }
+        };
+      }
+
+      function loadInitialState() {
+        try {
+          const current = localStorage.getItem(STORAGE_KEY);
+          if (current) return normalizeState(JSON.parse(current));
+        } catch (err) {
+          console.warn("Failed reading current storage:", err);
+        }
+
+        for (const key of LEGACY_KEYS) {
+          try {
+            const legacyRaw = localStorage.getItem(key);
+            if (legacyRaw) {
+              const parsed = JSON.parse(legacyRaw);
+              if (parsed && typeof parsed === "object") {
+                const legacyState = parsed.state || parsed;
+                if (Array.isArray(legacyState.members)) return normalizeState(legacyState);
+              }
+            }
+          } catch (err) {
+            console.warn("Legacy key read skipped:", key, err);
+          }
+        }
+
+        return createDefaultState();
+      }
+
+      let appState = loadInitialState();
+      let isApplyingRemoteState = false;
+      let pushDebounceTimer = null;
+      let rtdbStateRef = null;
+      let isRtdbConnected = false;
+
+      function setRtdbConnectionBadge(connected, labelText) {
+        isRtdbConnected = Boolean(connected);
+        const dotEl = document.getElementById("rtdbStatusDot");
+        const textEl = document.getElementById("rtdbStatusText");
+        const badgeEl = document.getElementById("rtdbStatusBadge");
+        const heroPill = document.querySelector(".hero-banner .rounded-full.bg-slate-950\\/35");
+
+        const displayText =
+          labelText || (connected ? "የቀጥታ ግንኙነት (Realtime DB Online)" : "የአካባቢ ሁኔታ (Offline / Local)");
+
+        if (textEl) textEl.textContent = displayText;
+        if (dotEl) {
+          dotEl.className = connected
+            ? "w-2 h-2 rounded-full bg-emerald-400 animate-pulse"
+            : "w-2 h-2 rounded-full bg-rose-400";
+        }
+        if (badgeEl) {
+          badgeEl.className = connected
+            ? "inline-flex items-center gap-2 rounded-full bg-emerald-500/15 border border-emerald-400/40 px-3 py-1 text-[11px] font-bold text-emerald-200"
+            : "inline-flex items-center gap-2 rounded-full bg-rose-500/15 border border-rose-400/30 px-3 py-1 text-[11px] font-bold text-rose-200";
+        }
+        if (heroPill) {
+          heroPill.innerHTML = `<span class="w-2 h-2 rounded-full ${
+            connected ? "bg-emerald-400" : "bg-rose-400"
+          }"></span><span>${escapeHtml(displayText)}</span>`;
+        }
+      }
+
+      function parseSyncTimestamp(val) {
+        if (!val) return 0;
+        const num = Number(val);
+        if (!Number.isNaN(num) && num > 0) return num;
+        const parsed = Date.parse(String(val));
+        return Number.isNaN(parsed) ? 0 : parsed;
+      }
+
+      function updateLastSyncLabel(tsOrIso) {
+        const el = document.getElementById("lastSyncTimeText");
+        if (!el) return;
+        const ts = parseSyncTimestamp(tsOrIso) || Date.now();
+        try {
+          el.textContent = "የመጨረሻ ማመሳሰል፦ " + new Date(ts).toLocaleTimeString("am-ET");
+        } catch (_) {
+          el.textContent = "የመጨረሻ ማመሳሰል፦ " + new Date(ts).toISOString().slice(11, 19);
+        }
+      }
+
+      function mergeIncomingRemoteState(currentState, remoteVal) {
+        const remoteTime = parseSyncTimestamp(remoteVal?._updatedAt);
+        const localTime = parseSyncTimestamp(currentState?._updatedAt);
+        const prevSnap = currentState?.lastImportSnapshot || null;
+
+        if (remoteTime && localTime && remoteTime < localTime) {
+          return currentState;
+        }
+
+        return normalizeState({
+          ...remoteVal,
+          _updatedAt: remoteVal?._updatedAt || new Date().toISOString(),
+          lastImportSnapshot: remoteVal?.lastImportSnapshot || prevSnap
+        });
+      }
+
+      function pushStateToRealtimeDb(currentState, forceNow = false) {
+        if (!rtdbStateRef || isApplyingRemoteState || !currentState) return;
+        clearTimeout(pushDebounceTimer);
+
+        const doWrite = () => {
+          const syncedAt = new Date().toISOString();
+          currentState._updatedAt = syncedAt;
+          const payload = {
+            members: currentState.members || [],
+            payments: currentState.payments || {},
+            familyDiscussions: currentState.familyDiscussions || [],
+            hibretDiscussions: currentState.hibretDiscussions || [],
+            conferenceAgendas: currentState.conferenceAgendas || [],
+            conferenceRecords: currentState.conferenceRecords || [],
+            offboardedMembers: currentState.offboardedMembers || [],
+            familyAttendance: currentState.familyAttendance || {},
+            hibretAttendance: currentState.hibretAttendance || {},
+            jointLiability: currentState.jointLiability || createDefaultState().jointLiability,
+            coreLeadership: currentState.coreLeadership || createDefaultState().coreLeadership,
+            coreFormMeta: currentState.coreFormMeta || createDefaultState().coreFormMeta,
+            syncHub: currentState.syncHub || createDefaultState().syncHub,
+            _updatedAt: syncedAt,
+            _databaseUrl: RTDB_URL
+          };
+          rtdbStateRef
+            .set(payload)
+            .then(() => {
+              updateLastSyncLabel(syncedAt);
+              if (forceNow) {
+                showToast("መረጃ ወደ Firebase Realtime DB ተመሳስሏል።");
+              }
+            })
+            .catch((err) => {
+              console.warn("Realtime DB write failed:", err);
+              if (forceNow) {
+                showToast("ወደ Realtime DB ማመሳሰል አልተሳካም፤ በአካባቢ ተቀምጧል።", true);
+              }
+            });
+        };
+
+        if (forceNow) {
+          doWrite();
+        } else {
+          pushDebounceTimer = setTimeout(doWrite, 250);
+        }
+      }
+
+      function initRealtimeDbSync() {
+        setRtdbConnectionBadge(false);
+        if (!rtdbInstance) return;
+
+        try {
+          const connectedRef = rtdbInstance.ref(".info/connected");
+          connectedRef.on("value", (snap) => {
+            const connected = Boolean(snap.val());
+            setRtdbConnectionBadge(connected);
+          });
+
+          rtdbStateRef = rtdbInstance.ref(RTDB_ROOT_PATH);
+          rtdbStateRef.on("value", (snap) => {
+            const remoteVal = snap.val();
+            if (!remoteVal || typeof remoteVal !== "object") {
+              pushStateToRealtimeDb(appState);
+              return;
+            }
+            const merged = mergeIncomingRemoteState(appState, remoteVal);
+            if (merged !== appState) {
+              isApplyingRemoteState = true;
+              appState = merged;
+              try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+              } catch (_) {}
+              renderAll();
+              updateLastSyncLabel(remoteVal._updatedAt);
+              isApplyingRemoteState = false;
+            } else {
+              updateLastSyncLabel(remoteVal._updatedAt || appState._updatedAt);
+            }
+          });
+        } catch (err) {
+          console.warn("Realtime DB listener setup failed:", err);
+        }
+      }
+
+      document.getElementById("manualSyncBtn")?.addEventListener("click", () => {
+        if (!rtdbStateRef) {
+          showToast("Firebase Realtime DB ግንኙነት አልተዘጋጀም፤ በአካባቢ ተቀምጧል።", true);
+          return;
+        }
+        pushStateToRealtimeDb(appState, true);
+      });
+
+      function saveState(options = {}) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        } catch (err) {
+          console.error("Error saving state:", err);
+          showToast("ማስጠንቀቂያ፦ የፋይሎች መጠን ስለበዛ ማስቀመጥ አልተቻለም።", true);
+        }
+        if (!options.skipRemotePush) {
+          pushStateToRealtimeDb(appState);
+        }
+      }
+
+      const toastBox = document.getElementById("toastBox");
+      let toastTimer = null;
+      function showToast(msg, isError = false) {
+        if (!toastBox) return;
+        toastBox.textContent = msg;
+        toastBox.className = `fixed bottom-4 right-4 z-[1300] max-w-sm rounded-xl px-4 py-3 text-xs sm:text-sm font-bold shadow-2xl border ${
+          isError
+            ? "bg-rose-950 text-rose-100 border-rose-400"
+            : "bg-slate-900 text-white border-amber-400/60"
+        }`;
+        toastBox.classList.remove("hidden");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastBox.classList.add("hidden");
+        }, 3200);
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function formatBirr(num) {
+        const val = Number(num) || 0;
+        return `${val.toLocaleString("en-US", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        })} ብር`;
+      }
+
+      function getActiveHibret() {
+        const sel = document.getElementById("activeHibretSelect");
+        return sel ? String(sel.value || "").trim() : "";
+      }
+
+      function populateActiveHibretSelector() {
+        const sel = document.getElementById("activeHibretSelect");
+        if (!sel) return;
+        const prev = sel.value;
+        const defaults = [
+          "ፅ/ቤት ሠላም ጤና ጣብያ",
+          "የሰላም ጤና ጣብያ ህብረት",
+          "ፅ/ቤት",
+          "መኖርያ",
+          "ትምህርት ቤት",
+          "ጥቃቅን",
+          "ወጣት ክንፍ",
+          "ሴት ክንፍ"
+        ];
+        const fromMembers = (appState.members || [])
+          .map((m) => String(m.hibret || "").trim())
+          .filter(Boolean);
+        const all = Array.from(new Set([...defaults, ...fromMembers]));
+        sel.innerHTML =
+          `<option value="">ሁሉም ህብረት</option>` +
+          all.map((h) => `<option value="${escapeHtml(h)}">${escapeHtml(h)}</option>`).join("");
+        if (prev && all.includes(prev)) {
+          sel.value = prev;
+        }
+      }
+
+      document.getElementById("activeHibretSelect")?.addEventListener("change", () => {
+        renderAll();
+      });
+
+      // Role Access Control
+      const ROLE_META = {
+        admin: { label: "አስተዳዳሪ (ንቁ)", cls: "bg-emerald-100 text-emerald-800" },
+        chair: { label: "ሰብሳቢ (ንቁ)", cls: "bg-amber-100 text-amber-900" },
+        secretary: { label: "ጸሐፊ (ንቁ)", cls: "bg-sky-100 text-sky-900" },
+        viewer: { label: "ተመልካች (Read-Only)", cls: "bg-slate-200 text-slate-800" }
+      };
+
+      function getCurrentRole() {
+        try {
+          const saved = localStorage.getItem(ROLE_KEY);
+          return ROLE_META[saved] ? saved : "admin";
+        } catch (_) {
+          return "admin";
+        }
+      }
+
+      function applyRoleAccess(role) {
+        const code = ROLE_META[role] ? role : "admin";
+        try {
+          localStorage.setItem(ROLE_KEY, code);
+        } catch (_) {}
+
+        const meta = ROLE_META[code];
+        const badge = document.getElementById("activeRoleBadge");
+        if (badge) {
+          badge.textContent = meta.label;
+          badge.className = `px-2.5 py-0.5 rounded-full font-extrabold ${meta.cls}`;
+        }
+
+        const isViewer = code === "viewer";
+        document.querySelectorAll("main form button[type='submit'], #openAddMemberBtn, .open-add-member-trigger, #openAddSupporterBtn, .delete-member-btn, .edit-member-btn, .del-fd-btn, .del-hd-btn, .del-conf-btn, .del-agenda-btn, .reinstate-off-btn, .delete-off-btn, #restoreSampleDataBtn").forEach((el) => {
+          el.disabled = isViewer;
+          el.classList.toggle("opacity-50", isViewer);
+          el.classList.toggle("pointer-events-none", isViewer);
+        });
+      }
+
+      document.getElementById("btnRoleAdmin")?.addEventListener("click", () => {
+        applyRoleAccess("admin");
+        showToast("የአስተዳዳሪ ደረጃ ተመርጧል።");
+      });
+      document.getElementById("btnRoleChair")?.addEventListener("click", () => {
+        applyRoleAccess("chair");
+        showToast("የሰብሳቢ ደረጃ ተመርጧል።");
+      });
+      document.getElementById("btnRoleSecretary")?.addEventListener("click", () => {
+        applyRoleAccess("secretary");
+        showToast("የጸሐፊ ደረጃ ተመርጧል።");
+      });
+      document.getElementById("btnRoleViewer")?.addEventListener("click", () => {
+        applyRoleAccess("viewer");
+        showToast("የተመልካች (Read-Only) ሁኔታ ነቅቷል።");
+      });
+
+      // Custom Logo Handling
+      function applyCustomLogo(dataUrl) {
+        const imgEls = [
+          document.getElementById("drawerLogoImg"),
+          document.getElementById("heroLogoImg"),
+          document.getElementById("printHeaderLogoImg"),
+          document.getElementById("profileModalLogoImg"),
+          document.getElementById("dashBgLogoImg"),
+          document.getElementById("dashBannerLogoImg")
+        ];
+        const fallbackEls = [
+          document.getElementById("drawerLogoText"),
+          document.getElementById("heroLogoText"),
+          document.getElementById("printHeaderLogoText"),
+          document.getElementById("profileModalLogoText"),
+          document.getElementById("dashBgLogoText"),
+          document.getElementById("dashBannerLogoSvg")
+        ];
+
+        if (dataUrl) {
+          imgEls.forEach((el) => {
+            if (!el) return;
+            el.src = dataUrl;
+            el.classList.remove("hidden");
+          });
+          fallbackEls.forEach((el) => {
+            if (!el) return;
+            el.classList.add("hidden");
+          });
+        } else {
+          imgEls.forEach((el) => {
+            if (!el) return;
+            el.src = "";
+            el.classList.add("hidden");
+          });
+          fallbackEls.forEach((el) => {
+            if (!el) return;
+            el.classList.remove("hidden");
+          });
+        }
+      }
+
+      function initLogo() {
+        try {
+          const savedLogo = localStorage.getItem(LOGO_KEY);
+          if (savedLogo) {
+            applyCustomLogo(savedLogo);
+          }
+        } catch (err) {
+          console.warn("Logo load failed:", err);
+        }
+      }
+
+      function handleLogoFile(file) {
+        if (!file) return;
+        if (!file.type.startsWith("image/")) {
+          showToast("እባክዎ የምስል ፋይል (PNG, JPG, WebP) ይምረጡ።", true);
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          const result = String(ev.target?.result || "");
+          if (!result) return;
+          try {
+            localStorage.setItem(LOGO_KEY, result);
+          } catch (err) {
+            showToast("የሎጎ ምስል በጣም ትልቅ ስለሆነ በጊዜያዊነት ብቻ ተቀይሯል።", true);
+          }
+          applyCustomLogo(result);
+          showToast("ሎጎው በተሳካ ሁኔታ ተቀይሯል።");
+        };
+        reader.readAsDataURL(file);
+      }
+
+      document.getElementById("logoUploadInput")?.addEventListener("change", (e) => {
+        handleLogoFile(e.target.files?.[0]);
+        e.target.value = "";
+      });
+      document.getElementById("heroLogoUploadInput")?.addEventListener("change", (e) => {
+        handleLogoFile(e.target.files?.[0]);
+        e.target.value = "";
+      });
+
+      function resetCustomLogo() {
+        try {
+          localStorage.removeItem(LOGO_KEY);
+        } catch (err) {
+          console.warn(err);
+        }
+        applyCustomLogo("");
+        showToast("ነባር ሎጎ ተመልሷል።");
+      }
+
+      document.getElementById("resetLogoBtn")?.addEventListener("click", resetCustomLogo);
+      document.getElementById("heroResetLogoBtn")?.addEventListener("click", resetCustomLogo);
+
+      // Drawer & View Navigation
+      const navDrawer = document.getElementById("navDrawer");
+      const drawerOverlay = document.getElementById("drawerOverlay");
+      const openDrawerBtn = document.getElementById("openDrawerBtn");
+      const closeDrawerBtn = document.getElementById("closeDrawerBtn");
+      const activeViewTitle = document.getElementById("activeViewTitle");
+
+      function isMobileViewport() {
+        return window.innerWidth < 1024;
+      }
+
+      function syncDrawerViewportState() {
+        if (!navDrawer) return;
+        if (isMobileViewport()) {
+          navDrawer.style.transform = navDrawer.classList.contains("open") ? "translateX(0)" : "translateX(-100%)";
+        } else {
+          navDrawer.style.transform = "translateX(0)";
+          if (drawerOverlay) {
+            drawerOverlay.classList.remove("open");
+          }
+        }
+      }
+
+      function openDrawer(e) {
+        if (e) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+        if (!navDrawer) return;
+        navDrawer.classList.add("open");
+        navDrawer.style.transform = "translateX(0)";
+        if (isMobileViewport() && drawerOverlay) {
+          drawerOverlay.classList.add("open");
+        }
+      }
+
+      function closeDrawer(e) {
+        if (e) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+        if (isMobileViewport() && navDrawer) {
+          navDrawer.classList.remove("open");
+          navDrawer.style.transform = "translateX(-100%)";
+        }
+        if (drawerOverlay) {
+          drawerOverlay.classList.remove("open");
+        }
+      }
+
+      function getCurrentPortalLang() {
+        const sel = document.getElementById("portalLangSelect");
+        const val = sel && sel.value ? sel.value : localStorage.getItem(PORTAL_LANG_KEY) || "am";
+        return UI_LOCALE_TEXT[val] ? val : "am";
+      }
+
+      function applyPortalLanguage(lang) {
+        const code = UI_LOCALE_TEXT[lang] ? lang : "am";
+        try {
+          localStorage.setItem(PORTAL_LANG_KEY, code);
+        } catch (err) {}
+
+        const sel = document.getElementById("portalLangSelect");
+        if (sel && sel.value !== code) sel.value = code;
+
+        const t = PORTAL_TRANSLATIONS[code] || PORTAL_TRANSLATIONS.am;
+        const loc = UI_LOCALE_TEXT[code] || UI_LOCALE_TEXT.am;
+
+        const subTitleEl = document.getElementById("topSubTitle");
+        const heroTitleEl = document.getElementById("heroMainTitle");
+        const langLabelEl = document.getElementById("portalLangLabel");
+
+        if (subTitleEl) subTitleEl.textContent = t.subTitle;
+        if (heroTitleEl) heroTitleEl.textContent = t.heroTitle;
+        if (langLabelEl) langLabelEl.textContent = t.langLabel;
+
+        const addMemberBtn = document.getElementById("openAddMemberBtn");
+        if (addMemberBtn) addMemberBtn.innerHTML = `<span>${escapeHtml(loc.topAddMember)}</span>`;
+        const topCsvBtn = document.getElementById("topExportCsvBtn");
+        if (topCsvBtn) topCsvBtn.innerHTML = `<span>${escapeHtml(loc.topExportCsv)}</span>`;
+        const topPrintBtn = document.getElementById("topPrintBtn");
+        if (topPrintBtn) topPrintBtn.innerHTML = `<span>${escapeHtml(loc.topPrint)}</span>`;
+        const topPhoneticBtn = document.getElementById("openPhoneticToolBtn");
+        if (topPhoneticBtn) topPhoneticBtn.innerHTML = `<span>${escapeHtml(loc.topPhonetic)}</span>`;
+
+        document.querySelectorAll("#navDrawer .nav-item-btn[data-view]").forEach((btn) => {
+          const vid = btn.getAttribute("data-view");
+          const spans = btn.querySelectorAll("span");
+          if (vid && spans.length >= 2 && loc.nav[vid]) {
+            spans[1].textContent = loc.nav[vid];
+          }
+        });
+
+        const kpiCards = document.querySelectorAll("#view-dashboard .glass-kpi-card");
+        const kpiTitles = Array.from(kpiCards).map((card) => card.querySelector(".text-xs.font-bold.text-slate-500"));
+        if (kpiTitles[0]) kpiTitles[0].textContent = loc.kpis.totalMembers;
+        if (kpiTitles[1]) kpiTitles[1].textContent = loc.kpis.totalSalary;
+        if (kpiTitles[2]) kpiTitles[2].textContent = loc.kpis.totalContrib;
+        if (kpiTitles[3]) kpiTitles[3].textContent = loc.kpis.discussions;
+        if (kpiTitles[4]) kpiTitles[4].textContent = loc.kpis.conference;
+        if (kpiTitles[5]) kpiTitles[5].textContent = loc.kpis.offboarded;
+
+        const activeBtn = document.querySelector("#navDrawer .nav-item-btn.active");
+        const currentViewId = activeBtn ? activeBtn.getAttribute("data-view") : "view-dashboard";
+        if (activeViewTitle && currentViewId) {
+          activeViewTitle.textContent = loc.views[currentViewId] || VIEW_TITLES[currentViewId] || activeViewTitle.textContent;
+        }
+      }
+
+      document.getElementById("portalLangSelect")?.addEventListener("change", (e) => {
+        applyPortalLanguage(e.target.value);
+      });
+
+      function switchView(viewId) {
+        if (!viewId) return;
+        const target = document.getElementById(viewId);
+        if (!target) return;
+
+        document.querySelectorAll(".view-section").forEach((sec) => {
+          sec.classList.remove("active");
+          sec.style.display = "none";
+        });
+
+        target.classList.add("active");
+        target.style.display = "block";
+
+        document.querySelectorAll("#navDrawer .nav-item-btn").forEach((btn) => {
+          btn.classList.toggle("active", btn.getAttribute("data-view") === viewId);
+        });
+
+        const loc = UI_LOCALE_TEXT[getCurrentPortalLang()] || UI_LOCALE_TEXT.am;
+        if (activeViewTitle) {
+          activeViewTitle.textContent = loc.views[viewId] || VIEW_TITLES[viewId] || viewId;
+        }
+
+        closeDrawer();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        renderAll();
+      }
+
+      window.openDrawer = openDrawer;
+      window.closeDrawer = closeDrawer;
+      window.switchView = switchView;
+
+      openDrawerBtn?.addEventListener("click", openDrawer);
+      closeDrawerBtn?.addEventListener("click", closeDrawer);
+      drawerOverlay?.addEventListener("click", closeDrawer);
+      window.addEventListener("resize", syncDrawerViewportState);
+
+      document.addEventListener("click", (e) => {
+        const navBtn = e.target.closest("#navDrawer .nav-item-btn[data-view]");
+        if (navBtn) {
+          e.preventDefault();
+          const vid = navBtn.getAttribute("data-view");
+          if (vid) switchView(vid);
+          return;
+        }
+        const goBtn = e.target.closest(".go-view-btn[data-target]");
+        if (goBtn) {
+          e.preventDefault();
+          const tid = goBtn.getAttribute("data-target");
+          if (tid) switchView(tid);
+        }
+      });
+
+      syncDrawerViewportState();
+
+      // Transliteration & Member Code
+      const AMHARIC_TO_LATIN_MAP = {
+        "ሀ": "ha", "ሁ": "hu", "ሂ": "hi", "ሃ": "ha", "ሄ": "he", "ህ": "h", "ሆ": "ho",
+        "ለ": "le", "ሉ": "lu", "ሊ": "li", "ላ": "la", "ሌ": "le", "ል": "l", "ሎ": "lo",
+        "ሐ": "ha", "ሑ": "hu", "ሒ": "hi", "ሓ": "ha", "ሔ": "he", "ሕ": "h", "ሐ": "ha",
+        "መ": "me", "ሙ": "mu", "ሚ": "mi", "ማ": "ma", "ሜ": "me", "ም": "m", "ሞ": "mo",
+        "ሠ": "se", "ሡ": "su", "ሢ": "si", "ሣ": "sa", "ሤ": "se", "ሥ": "s", "ሦ": "so",
+        "ረ": "re", "ሩ": "ru", "ሪ": "ri", "ራ": "ra", "ሬ": "re", "ር": "r", "ሮ": "ro",
+        "ሰ": "se", "ሱ": "su", "ሲ": "si", "ሳ": "sa", "ሴ": "se", "ስ": "s", "ሶ": "so",
+        "ሸ": "she", "ሹ": "shu", "ሺ": "shi", "ሻ": "sha", "ሼ": "she", "ሽ": "sh", "ሾ": "sho",
+        "ቀ": "qe", "ቁ": "qu", "ቂ": "qi", "ቃ": "qa", "ቄ": "qe", "ቅ": "q", "ቆ": "qo",
+        "በ": "be", "ቡ": "bu", "ቢ": "bi", "ባ": "ba", "ቤ": "be", "ብ": "b", "ቦ": "bo",
+        "ተ": "te", "ቱ": "tu", "ቲ": "ti", "ታ": "ta", "ቴ": "te", "ት": "t", "ቶ": "to",
+        "ቸ": "che", "ቹ": "chu", "ቺ": "chi", "ቻ": "cha", "ቼ": "che", "ች": "ch", "ቾ": "cho",
+        "ነ": "ne", "ኑ": "nu", "ኒ": "ni", "ና": "na", "ኔ": "ne", "ን": "n", "ኖ": "no",
+        "ኘ": "gne", "ኙ": "gnu", "ኚ": "gni", "ኛ": "gna", "ኜ": "gne", "ኝ": "gn", "ኞ": "gno",
+        "አ": "a", "ኡ": "u", "ኢ": "i", "ኣ": "a", "ኤ": "e", "እ": "e", "ኦ": "o",
+        "ከ": "ke", "ኩ": "ku", "ኪ": "ki", "ካ": "ka", "ኬ": "ke", "ክ": "k", "ኮ": "ko",
+        "ወ": "we", "ዉ": "wu", "ዊ": "wi", "ዋ": "wa", "ዌ": "we", "ው": "w", "ዎ": "wo",
+        "ዐ": "a", "ዑ": "u", "ዒ": "i", "ዓ": "a", "ዔ": "e", "ዕ": "e", "ዖ": "o",
+        "ዘ": "ze", "ዙ": "zu", "ዚ": "zi", "ዛ": "za", "ዜ": "ze", "ዝ": "z", "ዞ": "zo",
+        "የ": "ye", "ዩ": "yu", "ዪ": "yi", "ያ": "ya", "ዬ": "ye", "ይ": "y", "ዮ": "yo",
+        "ደ": "de", "ዱ": "du", "ዲ": "di", "ዳ": "da", "ዴ": "de", "ድ": "d", "ዶ": "do",
+        "ጀ": "je", "ጁ": "ju", "ጂ": "ji", "ጃ": "ja", "ጄ": "je", "ጅ": "j", "ጆ": "jo",
+        "ገ": "ge", "ጉ": "gu", "ጊ": "gi", "ጋ": "ga", "ጌ": "ge", "ግ": "g", "ጎ": "go",
+        "ጠ": "te", "ጡ": "tu", "ጢ": "ti", "ጣ": "ta", "ጤ": "te", "ጥ": "t", "ጦ": "to",
+        "ጨ": "che", "ጩ": "chu", "ጪ": "chi", "ጫ": "cha", "ጬ": "che", "ጭ": "ch", "ጮ": "cho",
+        "ጸ": "tse", "ጹ": "tsu", "ጺ": "tsi", "ጻ": "tsa", "ጼ": "tse", "ጽ": "ts", "ጾ": "tso",
+        "ፈ": "fe", "ፉ": "fu", "ፊ": "fi", "ፋ": "fa", "ፌ": "fe", "ፍ": "f", "ፎ": "fo",
+        "ፐ": "pe", "ፑ": "pu", "ፒ": "pi", "ፓ": "pa", "ፔ": "pe", "ፕ": "p", "ፖ": "po"
+      };
+
+      function transliterateAmharicToEnglish(amharicText) {
+        const clean = String(amharicText || "").trim();
+        if (!clean) return "";
+        return clean
+          .split(/\s+/)
+          .map((word) => {
+            let out = "";
+            for (const ch of word) {
+              if (AMHARIC_TO_LATIN_MAP[ch]) out += AMHARIC_TO_LATIN_MAP[ch];
+              else if (/[A-Za-z0-9-]/.test(ch)) out += ch;
+            }
+            if (!out) return "";
+            return out.charAt(0).toUpperCase() + out.slice(1);
+          })
+          .filter(Boolean)
+          .join(" ");
+      }
+
+      const SUBCITY_CODES = {
+        "ጉለሌ": "G",
+        "አዲስ ከተማ": "A",
+        "አቃቂ ቃሊቲ": "A",
+        "ቦሌ": "B",
+        "ኮልፌ ቀራንዮ": "K",
+        "ለሚ ኩራ": "L",
+        "ልደታ": "L",
+        "ንፋስ ስልክ ላፍቶ": "N",
+        "የካ": "Y",
+        "አራዳ": "A",
+        "ቂርቆስ": "Q"
+      };
+
+      function ensureAappPrefix(codeStr) {
+        const raw = String(codeStr || "").trim().toUpperCase();
+        if (!raw) return "AAPP-G9-00";
+        if (raw.startsWith("AAPP-")) return raw;
+        if (raw.startsWith("AAPP")) return "AAPP-" + raw.slice(4).replace(/^-+/, "");
+        return "AAPP-" + raw;
+      }
+
+      function generateMemberCode(subcity, woreda, houseNo, excludeId = "") {
+        const sCode = SUBCITY_CODES[subcity] || (String(subcity || "G").trim().charAt(0) || "G").toUpperCase();
+        const wCode = String(woreda || "9").trim() || "9";
+        const hCode = String(houseNo || "").trim() || "00";
+        const baseCode = `AAPP-${sCode}${wCode}-${hCode}`;
+        const existingCodes = new Set(
+          appState.members.filter((m) => m.id !== excludeId).map((m) => String(m.code || "").trim().toUpperCase())
+        );
+        if (!existingCodes.has(baseCode)) return baseCode;
+        let suffix = 2;
+        while (existingCodes.has(`${baseCode}-${suffix}`)) suffix += 1;
+        return `${baseCode}-${suffix}`;
+      }
+
+      function daysSinceRegistered(isoDateStr) {
+        if (!isoDateStr) return 0;
+        const parsed = new Date(`${isoDateStr}T00:00:00`);
+        if (Number.isNaN(parsed.getTime())) return 0;
+        const now = new Date();
+        const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        return Math.max(0, Math.floor((todayMidnight.getTime() - parsed.getTime()) / (1000 * 60 * 60 * 24)));
+      }
+
+      function getSixMonthCandidates() {
+        return appState.members
+          .filter((m) => m.membershipLevel === "ደጋፊ አባል" || m.membershipLevel === "እጩ አባል")
+          .map((m) => {
+            const isSupporter = m.membershipLevel === "ደጋፊ አባል";
+            const targetDays = isSupporter ? 90 : 180;
+            const nextLevel = isSupporter ? "እጩ አባል" : "ሙሉ አባል";
+            const refDate = !isSupporter && m.candidateDate ? m.candidateDate : m.registeredDate;
+            const days = daysSinceRegistered(refDate);
+            return {
+              ...m,
+              refDate,
+              targetDays,
+              nextLevel,
+              daysElapsed: days,
+              isDue: days >= targetDays
+            };
+          })
+          .sort((a, b) => (b.daysElapsed / b.targetDays) - (a.daysElapsed / a.targetDays));
+      }
+
+      function recordTransitionLog(member, fromLevel, toLevel, noteText) {
+        try {
+          const tKey = "selam_hc_w9_member_transitions_v1";
+          const pKey = "selam_hc_w9_prev_member_levels_v1";
+          const today = new Date().toISOString().slice(0, 10);
+          const list = JSON.parse(localStorage.getItem(tKey) || "[]");
+          const trType = fromLevel.includes("ደጋፊ") && toLevel.includes("እጩ")
+            ? "supporter_to_candidate"
+            : "candidate_to_full";
+          list.unshift({
+            id: "tr_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+            type: trType,
+            memberName: member.name || member.fullName || "ያልተጠቀሰ",
+            familyGroup: member.family ? `ቤተሰብ ${member.family}` : "-",
+            phone: member.phone || "-",
+            fromLevel,
+            toLevel,
+            date: today,
+            note: noteText || "በስርዓቱ የተመዘገበ ሽግግር"
+          });
+          localStorage.setItem(tKey, JSON.stringify(list));
+          const prevMap = JSON.parse(localStorage.getItem(pKey) || "{}");
+          prevMap[member.id || member.name] = toLevel;
+          localStorage.setItem(pKey, JSON.stringify(prevMap));
+          if (typeof window.refreshTransitionTables === "function") {
+            window.refreshTransitionTables();
+          }
+        } catch (_) {}
+      }
+
+      function promoteMemberToFull(memberId) {
+        const idx = appState.members.findIndex((m) => m.id === memberId);
+        if (idx === -1) return;
+        const m = appState.members[idx];
+        const prevLevel = m.membershipLevel || "ደጋፊ አባል";
+        const isSupporter = prevLevel === "ደጋፊ አባል";
+        const nextLevel = isSupporter ? "እጩ አባል" : "ሙሉ አባል";
+        const today = new Date().toISOString().slice(0, 10);
+        const updated = {
+          ...m,
+          membershipLevel: nextLevel,
+          ...(isSupporter ? { candidateDate: today } : { fullMemberDate: today })
+        };
+        appState.members[idx] = updated;
+        recordTransitionLog(
+          updated,
+          prevLevel,
+          nextLevel,
+          isSupporter ? "ከደጋፊ ወደ እጩ አባል (90 ቀን ሽግግር)" : "ከእጩ ወደ ሙሉ አባል (180 ቀን ሽግግር)"
+        );
+        saveState();
+        renderAll();
+        showToast(`${updated.name} ወደ «${nextLevel}» ተሸጋግረዋል።`);
+      }
+
+      function promoteAllDueMembers() {
+        const dueList = getSixMonthCandidates().filter((c) => c.isDue);
+        if (!dueList.length) {
+          showToast("የሽግግር ጊዜያቸው (90 ቀን ለደጋፊ / 180 ቀን ለእጩ) የሞላቸው አባላት የሉም።");
+          return;
+        }
+        const dueMap = new Map(dueList.map((d) => [d.id, d]));
+        const today = new Date().toISOString().slice(0, 10);
+        appState.members = appState.members.map((m) => {
+          const item = dueMap.get(m.id);
+          if (!item) return m;
+          const prevLevel = m.membershipLevel || "ደጋፊ አባል";
+          const isSupporter = prevLevel === "ደጋፊ አባል";
+          const nextLevel = isSupporter ? "እጩ አባል" : "ሙሉ አባል";
+          const updated = {
+            ...m,
+            membershipLevel: nextLevel,
+            ...(isSupporter ? { candidateDate: today } : { fullMemberDate: today })
+          };
+          recordTransitionLog(
+            updated,
+            prevLevel,
+            nextLevel,
+            isSupporter ? "ከደጋፊ ወደ እጩ አባል (90 ቀን ሽግግር)" : "ከእጩ ወደ ሙሉ አባል (180 ቀን ሽግግር)"
+          );
+          return updated;
+        });
+        saveState();
+        renderAll();
+        showToast(`${dueList.length} አባላት ወደ ቀጣይ ደረጃ ተሸጋግረዋል።`);
+      }
+
+      function renderSixMonthPromotionCards() {
+        const candidates = getSixMonthCandidates();
+        const dueList = candidates.filter((c) => c.isDue);
+
+        document.querySelectorAll(".six-month-due-badge").forEach((badge) => {
+          badge.textContent = `${dueList.length} ዝግጁ`;
+        });
+
+        document.querySelectorAll(".six-month-alert-banner").forEach((banner) => {
+          const textEl = banner.querySelector(".six-month-alert-text");
+          if (dueList.length > 0) {
+            banner.classList.remove("hidden");
+            if (textEl) {
+              textEl.innerHTML = dueList
+                .map(
+                  (d) =>
+                    `<span class="inline-block mr-3 mb-1">• <strong>${escapeHtml(d.name)}</strong> (${escapeHtml(d.code)}) — <strong>${d.daysElapsed}/${d.targetDays} ቀናት</strong> ➔ <strong>${escapeHtml(d.nextLevel)}</strong></span>`
+                )
+                .join("");
+            }
+          } else {
+            banner.classList.add("hidden");
+          }
+        });
+
+        document.querySelectorAll(".six-month-candidates-list").forEach((listEl) => {
+          if (!candidates.length) {
+            listEl.innerHTML = `<div class="col-span-full text-xs text-slate-500 py-2">በአሁኑ ጊዜ በደጋፊ/እጩ አባልነት የተመዘገቡ አባላት የሉም።</div>`;
+            return;
+          }
+          listEl.innerHTML = candidates
+            .map((c) => {
+              const pct = Math.min(100, Math.round((c.daysElapsed / c.targetDays) * 100));
+              const remaining = Math.max(0, c.targetDays - c.daysElapsed);
+              const dateLabel = c.membershipLevel === "እጩ አባል" && c.candidateDate ? "እጩ የሆኑበት" : "ምዝገባ";
+              return `
+                <div class="rounded-xl border ${
+                  c.isDue ? "border-amber-400 bg-amber-50/70" : "border-slate-200 bg-slate-50/70"
+                } p-3 space-y-2">
+                  <div class="flex items-start justify-between gap-2">
+                    <div>
+                      <div class="text-xs sm:text-sm font-extrabold text-slate-900">${escapeHtml(c.name)} <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${
+                        c.membershipLevel === "ደጋፊ አባል" ? "bg-teal-100 text-teal-900" : "bg-indigo-100 text-indigo-900"
+                      }">${escapeHtml(c.membershipLevel || "ደጋፊ አባል")}</span></div>
+                      <div class="text-[11px] text-slate-600">${escapeHtml(c.code)} · ቤተሰብ ${escapeHtml(c.family)} · ${dateLabel}: ${escapeHtml(c.refDate || "-")}</div>
+                    </div>
+                    <span class="rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${
+                      c.isDue ? "bg-emerald-600 text-white" : "bg-slate-200 text-slate-800"
+                    }">${c.daysElapsed} / ${c.targetDays} ቀን</span>
+                  </div>
+                  <div class="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
+                    <div class="h-full ${c.isDue ? "bg-emerald-600" : "bg-amber-500"}" style="width: ${pct}%"></div>
+                  </div>
+                  <div class="flex items-center justify-between gap-2 text-[11px]">
+                    <span class="${c.isDue ? "font-extrabold text-emerald-900" : "text-slate-600"}">
+                      ${c.isDue ? `${c.targetDays} ቀናት ሞልቷል — ወደ «${c.nextLevel}» ዝግጁ` : `${remaining} ቀናት ቀርተዋል`}
+                    </span>
+                    <button type="button" class="promote-single-btn btn btn-sm ${
+                      c.isDue ? "btn-teal" : "btn-ghost"
+                    }" data-member-id="${escapeHtml(c.id)}">⬆ ወደ ${escapeHtml(c.nextLevel)} አሸጋግር</button>
+                  </div>
+                </div>
+              `;
+            })
+            .join("");
+        });
+      }
+
+      document.addEventListener("click", (e) => {
+        const singleBtn = e.target.closest(".promote-single-btn");
+        if (singleBtn) {
+          promoteMemberToFull(singleBtn.getAttribute("data-member-id"));
+          return;
+        }
+        if (e.target.closest(".promote-all-due-btn")) {
+          promoteAllDueMembers();
+        }
+      });
+
+      function renderHorizontalBars(containerId, items, totalCount, barColorClass) {
+        const el = document.getElementById(containerId);
+        if (!el) return;
+        if (!items.length || totalCount <= 0) {
+          el.innerHTML = `<div class="text-xs text-slate-400">መረጃ የለም</div>`;
+          return;
+        }
+        el.innerHTML = items
+          .map(([label, count]) => {
+            const pct = Math.round((count / totalCount) * 100);
+            return `
+              <div class="space-y-1">
+                <div class="flex items-center justify-between text-xs font-bold text-slate-700">
+                  <span class="truncate pr-2">${escapeHtml(label)}</span>
+                  <span class="shrink-0 text-slate-900">${count} (${pct}%)</span>
+                </div>
+                <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
+                  <div class="h-full rounded-full ${barColorClass}" style="width: ${pct}%"></div>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      function renderSvgDonutAndFamilyCharts(activeMembers) {
+        const donutContainer = document.getElementById("svgDonutChartsContainer");
+        const famChartContainer = document.getElementById("svgFamilyColumnChart");
+        if (!donutContainer || !famChartContainer) return;
+
+        const total = activeMembers.length;
+        const fullCnt = activeMembers.filter((m) => m.membershipLevel === "ሙሉ አባል").length;
+        const candCnt = activeMembers.filter((m) => m.membershipLevel === "እጩ አባል").length;
+        const supCnt = activeMembers.filter((m) => m.membershipLevel === "ደጋፊ አባል").length;
+
+        const maleCnt = activeMembers.filter((m) => m.gender === "ወንድ").length;
+        const femaleCnt = activeMembers.filter((m) => m.gender === "ሴት").length;
+
+        const r = 30;
+        const circ = 2 * Math.PI * r;
+
+        function buildDonutSvg(segments, centerTop, centerSub) {
+          let offset = 0;
+          const circles = segments
+            .filter((s) => s.val > 0 && total > 0)
+            .map((s) => {
+              const frac = s.val / total;
+              const len = frac * circ;
+              const el = `<circle cx="42" cy="42" r="${r}" fill="none" stroke="${s.color}" stroke-width="11" stroke-dasharray="${len.toFixed(2)} ${circ.toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 42 42)" />`;
+              offset += len;
+              return el;
+            })
+            .join("");
+
+          return `
+            <div class="flex flex-col items-center">
+              <svg viewBox="0 0 84 84" class="w-24 h-24">
+                <circle cx="42" cy="42" r="${r}" fill="none" stroke="#e2e8f0" stroke-width="11" />
+                ${circles}
+                <text x="42" y="39" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a">${centerTop}</text>
+                <text x="42" y="51" text-anchor="middle" font-size="7.5" font-weight="700" fill="#64748b">${centerSub}</text>
+              </svg>
+              <div class="mt-1.5 space-y-1 text-[11px] font-bold text-slate-700 w-full">
+                ${segments
+                  .map(
+                    (s) => `<div class="flex items-center justify-between gap-1">
+                      <span class="inline-flex items-center gap-1.5 truncate"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${s.color}"></span><span class="truncate">${escapeHtml(s.label)}</span></span>
+                      <span class="font-extrabold text-slate-900">${s.val}</span>
+                    </div>`
+                  )
+                  .join("")}
+              </div>
+            </div>
+          `;
+        }
+
+        donutContainer.innerHTML =
+          buildDonutSvg(
+            [
+              { label: "ሙሉ", val: fullCnt, color: "#0284c7" },
+              { label: "እጩ", val: candCnt, color: "#f59e0b" },
+              { label: "ደጋፊ", val: supCnt, color: "#0d9488" }
+            ],
+            String(total),
+            "አባልነት"
+          ) +
+          buildDonutSvg(
+            [
+              { label: "ወንድ", val: maleCnt, color: "#1d4ed8" },
+              { label: "ሴት", val: femaleCnt, color: "#db2777" }
+            ],
+            total ? `${Math.round((femaleCnt / total) * 100)}%` : "0%",
+            "ሴት ድርሻ"
+          );
+
+        const famStats = ["1", "2", "3", "4", "5", "6"].map((f) => {
+          const membersInFam = activeMembers.filter((m) => String(m.family) === f);
+          const cnt = membersInFam.length;
+          const contrib = membersInFam.reduce((s, m) => s + (Number(m.contrib) || 0), 0);
+          return { fam: f, cnt, contrib };
+        });
+
+        const maxCnt = Math.max(1, ...famStats.map((x) => x.cnt));
+        const maxContrib = Math.max(1, ...famStats.map((x) => x.contrib));
+
+        const colBars = famStats
+          .map((item, idx) => {
+            const x = 44 + idx * 82;
+            const cntH = Math.round((item.cnt / maxCnt) * 95);
+            const cntY = 122 - cntH;
+            const conH = Math.round((item.contrib / maxContrib) * 95);
+            const conY = 122 - conH;
+            return `
+              <g>
+                <rect x="${x}" y="${cntY}" width="22" height="${cntH}" rx="4" fill="#0284c7" />
+                <text x="${x + 11}" y="${Math.max(14, cntY - 4)}" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0369a1">${item.cnt}</text>
+                <rect x="${x + 25}" y="${conY}" width="22" height="${conH}" rx="4" fill="#f59e0b" />
+                <text x="${x + 36}" y="${Math.max(14, conY - 4)}" text-anchor="middle" font-size="8.5" font-weight="800" fill="#b45309">${item.contrib > 0 ? Math.round(item.contrib) : 0}</text>
+                <text x="${x + 23.5}" y="138" text-anchor="middle" font-size="10.5" font-weight="800" fill="#1e293b">ቤተሰብ ${item.fam}</text>
+              </g>
+            `;
+          })
+          .join("");
+
+        famChartContainer.innerHTML = `
+          <svg viewBox="0 0 545 152" class="w-full h-auto min-w-[440px]">
+            <line x1="36" y1="122" x2="536" y2="122" stroke="#cbd5e1" stroke-width="1.5" />
+            ${colBars}
+            <rect x="345" y="4" width="10" height="10" rx="2" fill="#0284c7" />
+            <text x="360" y="12.5" font-size="9.5" font-weight="700" fill="#334155">የአባላት ብዛት</text>
+            <rect x="435" y="4" width="10" height="10" rx="2" fill="#f59e0b" />
+            <text x="450" y="12.5" font-size="9.5" font-weight="700" fill="#334155">መዋጮ (ብር)</text>
+          </svg>
+        `;
+      }
+
+      const OFFBOARD_REASONS = [
+        "በጡረታ",
+        "በዝውውር",
+        "በትምህርት",
+        "በጤና ሁኔታ",
+        "በስነ ምግባር ጉድለት",
+        "በግምገማ",
+        "በራስ ፍቃድ"
+      ];
+
+      function renderDashboard() {
+        const activeHibret = getActiveHibret();
+        const activeMembers = (appState.members || []).filter((m) => !activeHibret || m.hibret === activeHibret);
+        const totalMembers = activeMembers.length;
+        const fullCount = activeMembers.filter((m) => m.membershipLevel === "ሙሉ አባል").length;
+        const candCount = activeMembers.filter((m) => m.membershipLevel === "እጩ አባል").length;
+        const supCount = activeMembers.filter((m) => m.membershipLevel === "ደጋፊ አባል").length;
+
+        const totalSalary = activeMembers.reduce((sum, m) => sum + (Number(m.salary) || 0), 0);
+        const totalContrib = activeMembers.reduce((sum, m) => sum + (Number(m.contrib) || 0), 0);
+
+        const famDiscCount = (appState.familyDiscussions || []).length;
+        const hibDiscCount = (appState.hibretDiscussions || []).length;
+        const confAgendasCount = (appState.conferenceAgendas || []).length;
+        const confRecsCount = (appState.conferenceRecords || []).length;
+        const discussionsTotal = famDiscCount + hibDiscCount + confAgendasCount;
+        const offboardedList = appState.offboardedMembers || [];
+
+        const kpiMembersEl = document.getElementById("kpiTotalMembers");
+        if (kpiMembersEl) kpiMembersEl.textContent = String(totalMembers);
+        const levelSplitEl = document.getElementById("kpiMemberLevelSplit");
+        if (levelSplitEl) {
+          levelSplitEl.textContent = `ሙሉ: ${fullCount} · እጩ: ${candCount} · ደጋፊ: ${supCount}`;
+        }
+        const kpiSalaryEl = document.getElementById("kpiTotalSalary");
+        if (kpiSalaryEl) kpiSalaryEl.textContent = formatBirr(totalSalary);
+        const kpiContribEl = document.getElementById("kpiTotalContrib");
+        if (kpiContribEl) kpiContribEl.textContent = formatBirr(totalContrib);
+        const kpiDiscEl = document.getElementById("kpiDiscussionsCount");
+        if (kpiDiscEl) kpiDiscEl.textContent = String(discussionsTotal);
+        const kpiConfEl = document.getElementById("kpiConferenceSummary");
+        if (kpiConfEl) kpiConfEl.textContent = `${confAgendasCount} አጀ · ${confRecsCount} ተ`;
+        const kpiOffEl = document.getElementById("kpiOffboardedCount");
+        if (kpiOffEl) kpiOffEl.textContent = String(offboardedList.length);
+
+        const fullPctEl = document.getElementById("graphicFullPct");
+        if (fullPctEl) {
+          fullPctEl.textContent = totalMembers > 0 ? `${Math.round((fullCount / totalMembers) * 100)}%` : "0%";
+        }
+        const activeFamEl = document.getElementById("graphicActiveFam");
+        if (activeFamEl) {
+          const activeFamSet = new Set(activeMembers.map((m) => String(m.family || "")).filter(Boolean));
+          activeFamEl.textContent = `${activeFamSet.size} / 6`;
+        }
+        const confRateEl = document.getElementById("graphicConfRate");
+        if (confRateEl) {
+          const presentCnt = (appState.conferenceRecords || []).filter((r) =>
+            String(r.status || "").includes("የተገኘ")
+          ).length;
+          confRateEl.textContent =
+            confRecsCount > 0 ? `${Math.round((presentCnt / confRecsCount) * 100)}%` : "0%";
+        }
+
+        renderCenterMonthlyFamilyDiscussions(activeMembers);
+        renderSvgDonutAndFamilyCharts(activeMembers);
+
+        const maleCount = activeMembers.filter((m) => m.gender === "ወንድ").length;
+        const femaleCount = activeMembers.filter((m) => m.gender === "ሴት").length;
+        const badgeGender = document.getElementById("badgeGenderSummary");
+        if (badgeGender) badgeGender.textContent = `ወ:${maleCount} · ሴ:${femaleCount}`;
+        renderHorizontalBars(
+          "chartGenderBars",
+          [
+            ["ወንድ", maleCount],
+            ["ሴት", femaleCount]
+          ],
+          totalMembers,
+          "bg-sky-600"
+        );
+
+        const eduMap = new Map();
+        activeMembers.forEach((m) => {
+          const key = m.education || "ሌላ";
+          eduMap.set(key, (eduMap.get(key) || 0) + 1);
+        });
+        const eduItems = Array.from(eduMap.entries()).sort((a, b) => b[1] - a[1]);
+        const badgeEdu = document.getElementById("badgeEduSummary");
+        if (badgeEdu) badgeEdu.textContent = `${eduItems.length} ደረጃ`;
+        renderHorizontalBars("chartEduBars", eduItems, totalMembers, "bg-indigo-600");
+
+        const ethMap = new Map();
+        activeMembers.forEach((m) => {
+          const key = m.ethnicity || "ሌላ";
+          ethMap.set(key, (ethMap.get(key) || 0) + 1);
+        });
+        const ethItems = Array.from(ethMap.entries()).sort((a, b) => b[1] - a[1]);
+        const badgeEth = document.getElementById("badgeEthSummary");
+        if (badgeEth) badgeEth.textContent = `${ethItems.length} ብሔር`;
+        renderHorizontalBars("chartEthBars", ethItems, totalMembers, "bg-teal-600");
+
+        const famItems = ["1", "2", "3", "4", "5", "6"].map((f) => [
+          `ቤተሰብ ${f}`,
+          activeMembers.filter((m) => String(m.family) === f).length
+        ]);
+        const badgeFam = document.getElementById("badgeFamSummary");
+        if (badgeFam) badgeFam.textContent = `${totalMembers} አባላት`;
+        renderHorizontalBars("chartFamBars", famItems, totalMembers, "bg-amber-500");
+
+        const dashOffTotal = document.getElementById("dashOffboardedTotalBadge");
+        if (dashOffTotal) dashOffTotal.textContent = String(offboardedList.length);
+
+        const dashOffPreview = document.getElementById("dashOffboardedPreview");
+        if (dashOffPreview) {
+          dashOffPreview.innerHTML = OFFBOARD_REASONS.map((reason) => {
+            const cnt = offboardedList.filter((item) => item.reason === reason).length;
+            return `<div class="rounded-xl border border-rose-200/80 bg-rose-50/60 p-2 text-center">
+              <div class="text-[11px] font-bold text-rose-900 truncate">${escapeHtml(reason)}</div>
+              <div class="text-base font-extrabold text-rose-950 mt-0.5">${cnt}</div>
+            </div>`;
+          }).join("");
+        }
+
+        const dashOffRecent = document.getElementById("dashOffboardedRecentList");
+        if (dashOffRecent) {
+          if (!offboardedList.length) {
+            dashOffRecent.innerHTML = `<div class="col-span-full text-xs text-slate-400 py-2">እስካሁን የተሰናበተ አባል የለም።</div>`;
+          } else {
+            dashOffRecent.innerHTML = offboardedList
+              .slice(0, 6)
+              .map(
+                (item) => `<div class="rounded-xl border border-rose-200 bg-white p-3 space-y-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs sm:text-sm font-extrabold text-slate-900">${escapeHtml(item.name)}</span>
+                    <span class="rounded-full bg-rose-100 text-rose-900 px-2 py-0.5 text-[10px] font-extrabold">${escapeHtml(item.reason)}</span>
+                  </div>
+                  <div class="text-[11px] text-slate-600">ኮድ: ${escapeHtml(item.code || "-")} · ስልክ: ${escapeHtml(item.phone || "-")}</div>
+                  <div class="text-[11px] text-slate-500">ቀን: ${escapeHtml(item.offboardDate || "-")}${item.remarks ? ` · ${escapeHtml(item.remarks)}` : ""}</div>
+                </div>`
+              )
+              .join("");
+          }
+        }
+
+        const leadPreview = document.getElementById("dashLeadershipPreview");
+        if (leadPreview) {
+          const leaders = activeMembers.filter((m) => m.role && m.role !== "መደበኛ አባል");
+          if (!leaders.length) {
+            leadPreview.innerHTML = `<div class="col-span-full text-xs text-slate-400">የተመዘገበ የህብረት አመራር የለም።</div>`;
+          } else {
+            leadPreview.innerHTML = leaders
+              .slice(0, 10)
+              .map(
+                (m) => `<div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
+                  <div class="text-xs font-extrabold text-sky-900">${escapeHtml(m.role)}</div>
+                  <div class="text-sm font-extrabold text-slate-900 mt-0.5">${escapeHtml(m.name)}</div>
+                  <div class="text-[11px] text-slate-500 mt-0.5">ቤተሰብ ${escapeHtml(m.family)} · ${escapeHtml(m.phone || "-")}</div>
+                </div>`
+              )
+              .join("");
+          }
+        }
+
+        renderSixMonthPromotionCards();
+      }
+
+      document.getElementById("centerMonthlyFamFilter")?.addEventListener("change", () => {
+        renderDashboard();
+      });
+
+      function renderCenterMonthlyFamilyDiscussions(activeMembers) {
+        const statsEl = document.getElementById("centerMonthlyFamStats");
+        const listEl = document.getElementById("centerMonthlyFamDiscussionsList");
+        const badgeEl = document.getElementById("centerMonthlyMonthBadge");
+        const filterSel = document.getElementById("centerMonthlyFamFilter");
+        if (!statsEl || !listEl) return;
+
+        const selectedFam = filterSel ? filterSel.value : "all";
+        const allFamDiscs = Array.isArray(appState.familyDiscussions) ? appState.familyDiscussions : [];
+
+        const ethMonths = [
+          "መስከረም", "ጥቅምት", "ህዳር", "ታህሳስ", "ጥር", "የካቲት",
+          "መጋቢት", "ሚያዝያ", "ግንቦት", "ሰኔ", "ሐምሌ", "ነሃሴ"
+        ];
+        const currentMonthName = ethMonths[new Date().getMonth()] || "የወሩ";
+        const monthMatched = allFamDiscs.filter((d) => String(d.date || "").includes(currentMonthName));
+        const poolDiscs = monthMatched.length > 0 ? monthMatched : allFamDiscs;
+
+        if (badgeEl) {
+          badgeEl.textContent =
+            monthMatched.length > 0
+              ? `የ${currentMonthName} ወር ውይይቶች (${monthMatched.length})`
+              : `የቅርብ ጊዜ የቤተሰብ ውይይቶች (${poolDiscs.length})`;
+        }
+
+        statsEl.innerHTML = ["1", "2", "3", "4", "5", "6"]
+          .map((f) => {
+            const fDiscs = poolDiscs.filter((d) => String(d.family) === f);
+            const fMembers = (activeMembers || []).filter((m) => String(m.family) === f).length;
+            const isSelected = selectedFam === f;
+            return `
+              <button type="button" data-pick-fam="${f}" class="center-fam-pill text-left rounded-xl px-2.5 py-2 border transition ${
+                isSelected
+                  ? "bg-amber-400/25 border-amber-300 text-white"
+                  : "bg-white/5 border-white/10 text-sky-100 hover:bg-white/10"
+              }">
+                <div class="text-[11px] font-extrabold">ቤተሰብ ${f}</div>
+                <div class="text-xs font-extrabold text-amber-300 mt-0.5">${fDiscs.length} ውይይት</div>
+                <div class="text-[10px] text-sky-200/80">${fMembers} አባላት</div>
+              </button>
+            `;
+          })
+          .join("");
+
+        statsEl.querySelectorAll(".center-fam-pill").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const fVal = btn.getAttribute("data-pick-fam") || "all";
+            if (filterSel) {
+              filterSel.value = filterSel.value === fVal ? "all" : fVal;
+            }
+            renderDashboard();
+          });
+        });
+
+        const visibleDiscs = (selectedFam === "all" ? poolDiscs : poolDiscs.filter((d) => String(d.family) === selectedFam)).slice(0, 6);
+
+        if (!visibleDiscs.length) {
+          listEl.innerHTML = `<div class="col-span-full rounded-xl bg-white/5 border border-white/10 p-3 text-xs text-sky-200/80">
+            ${selectedFam === "all" ? "የተመዘገበ የቤተሰብ ውይይት የለም።" : `ለቤተሰብ ${escapeHtml(selectedFam)} የተመዘገበ ውይይት የለም።`}
+          </div>`;
+          return;
+        }
+
+        listEl.innerHTML = visibleDiscs
+          .map(
+            (d) => `<div class="rounded-xl bg-white/10 border border-white/15 p-3 space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="rounded-md bg-amber-400/25 text-amber-200 px-2 py-0.5 text-[10px] font-extrabold">ቤተሰብ ${escapeHtml(d.family)}</span>
+                <span class="text-[11px] text-sky-200/85 font-bold">${escapeHtml(d.date || "-")}</span>
+              </div>
+              <div class="text-xs sm:text-sm font-extrabold text-white">${escapeHtml(d.topic || "-")}</div>
+              <p class="text-[11px] text-sky-100/90 line-clamp-2 leading-relaxed">${escapeHtml(d.agenda || "")}</p>
+            </div>`
+          )
+          .join("");
+      }
+
+      function renderDocBadges(member) {
+        const badges = [];
+        if (member.photo) badges.push(`<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-900 text-[10px] font-extrabold">ፎቶ</span>`);
+        if (member.docs?.edu) badges.push(`<span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-900 text-[10px] font-extrabold">ት/ማስረጃ</span>`);
+        if (member.docs?.eval) badges.push(`<span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-900 text-[10px] font-extrabold">ግምገማ</span>`);
+        if (member.docs?.plan) badges.push(`<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-extrabold">እቅድ</span>`);
+        return badges.length ? badges.join(" ") : `<span class="text-[11px] text-slate-400">-</span>`;
+      }
+
+      function renderPhotoThumb(member) {
+        if (member.photo) {
+          return `<img src="${escapeHtml(member.photo)}" alt="${escapeHtml(member.name)}" class="w-9 h-9 rounded-lg object-cover border border-slate-300" />`;
+        }
+        const initial = escapeHtml((member.name || "?").trim().charAt(0));
+        return `<div class="w-9 h-9 rounded-lg bg-slate-200 text-slate-800 font-extrabold text-xs flex items-center justify-center">${initial}</div>`;
+      }
+
+      function populateRoleFilterOptions() {
+        const roleSel = document.getElementById("dirRoleFilter");
+        if (!roleSel) return;
+        const currentVal = roleSel.value;
+        const roles = Array.from(new Set(appState.members.map((m) => m.role).filter(Boolean)));
+        roleSel.innerHTML =
+          `<option value="">ሁሉም የህብረት ኃላፊነት</option>` +
+          roles.map((r) => `<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`).join("");
+        if (currentVal && roles.includes(currentVal)) roleSel.value = currentVal;
+      }
+
+      function renderDirectory() {
+        populateRoleFilterOptions();
+        const q = (document.getElementById("dirSearchInput")?.value || "").trim().toLowerCase();
+        const levelF = document.getElementById("dirMembershipLevelFilter")?.value || "";
+        const famF = document.getElementById("dirFamilyFilter")?.value || "";
+        const roleF = document.getElementById("dirRoleFilter")?.value || "";
+        const genF = document.getElementById("dirGenderFilter")?.value || "";
+        const activeHibret = getActiveHibret();
+
+        const filtered = appState.members.filter((m) => {
+          if (activeHibret && m.hibret !== activeHibret) return false;
+          if (levelF && m.membershipLevel !== levelF) return false;
+          if (famF && String(m.family) !== famF) return false;
+          if (roleF && m.role !== roleF) return false;
+          if (genF && m.gender !== genF) return false;
+          if (!q) return true;
+          const hay = `${m.code} ${m.name} ${m.englishName} ${m.motherName} ${m.phone} ${m.fayda} ${m.partyId} ${m.role} ${m.hibret} ${m.ethnicity} ${m.education} ${m.subcity} ${m.woreda} ${m.houseNo} ${m.membershipLevel} ${m.recruiter || ""}`.toLowerCase();
+          return hay.includes(q);
+        });
+
+        const tbody = document.getElementById("directoryTableBody");
+        if (!tbody) return;
+        if (!filtered.length) {
+          tbody.innerHTML = `<tr><td colspan="19" class="text-center py-6 text-slate-500 font-bold">ምንም አባል አልተገኘም።</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = filtered
+          .map((m, idx) => {
+            const addr = `${m.subcity || "ጉለሌ"} · ወ.${m.woreda || "9"}${m.houseNo ? ` · ቤ.${m.houseNo}` : ""}`;
+            const levelBadge =
+              m.membershipLevel === "ደጋፊ አባል"
+                ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[11px] font-extrabold">ደጋፊ አባል</span>`
+                : m.membershipLevel === "እጩ አባል"
+                ? `<span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-900 text-[11px] font-extrabold">እጩ አባል</span>`
+                : `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-[11px] font-extrabold">ሙሉ አባል</span>`;
+
+            return `<tr>
+              <td class="font-bold text-slate-500">${idx + 1}</td>
+              <td>${renderPhotoThumb(m)}</td>
+              <td class="font-mono text-xs font-extrabold text-sky-900">${escapeHtml(m.code)}</td>
+              <td>
+                <div class="font-extrabold text-slate-900">${escapeHtml(m.name)}</div>
+                <div class="text-[11px] text-slate-500">${escapeHtml(m.englishName || transliterateAmharicToEnglish(m.name))}</div>
+              </td>
+              <td>${levelBadge}</td>
+              <td>${escapeHtml(m.motherName || "-")}</td>
+              <td class="text-xs">${escapeHtml(addr)}</td>
+              <td class="font-semibold">${escapeHtml(m.phone || "-")}</td>
+              <td class="font-mono text-xs">${escapeHtml(m.fayda || "-")}</td>
+              <td class="font-mono text-xs">${escapeHtml(m.partyId || "-")}</td>
+              <td>${escapeHtml(m.gender)}</td>
+              <td><span class="px-2 py-0.5 rounded-lg bg-sky-50 text-sky-900 border border-sky-200 text-xs font-bold">${escapeHtml(m.role)}</span></td>
+              <td>${escapeHtml(m.education)}</td>
+              <td>${escapeHtml(m.ethnicity)}</td>
+              <td class="font-bold">ቤተሰብ ${escapeHtml(m.family)}</td>
+              <td class="font-bold">${formatBirr(m.salary)}</td>
+              <td class="font-extrabold text-emerald-800">${formatBirr(m.contrib)}</td>
+              <td>${renderDocBadges(m)}</td>
+              <td class="no-print whitespace-nowrap">
+                <div class="flex items-center gap-1">
+                  <button type="button" class="btn btn-sm btn-ghost view-profile-btn" data-id="${escapeHtml(m.id)}" title="ሙሉ መረጃና ማስረጃ">🪪</button>
+                  <button type="button" class="btn btn-sm btn-primary edit-member-btn" data-id="${escapeHtml(m.id)}" title="አስተካክል">✎</button>
+                  <button type="button" class="btn btn-sm btn-danger delete-member-btn" data-id="${escapeHtml(m.id)}" title="ሰርዝ">🗑</button>
+                </div>
+              </td>
+            </tr>`;
+          })
+          .join("");
+      }
+
+      function renderSupportersView() {
+        const q = (document.getElementById("supSearchInput")?.value || "").trim().toLowerCase();
+        const famF = document.getElementById("supFamilyFilter")?.value || "";
+        const genF = document.getElementById("supGenderFilter")?.value || "";
+        const activeHibret = getActiveHibret();
+
+        const supporters = appState.members.filter(
+          (m) => m.membershipLevel === "ደጋፊ አባል" && (!activeHibret || m.hibret === activeHibret)
+        );
+        const badgeEl = document.getElementById("supportersCountBadge");
+        if (badgeEl) badgeEl.textContent = String(supporters.length);
+
+        const filtered = supporters.filter((m) => {
+          if (famF && String(m.family) !== famF) return false;
+          if (genF && m.gender !== genF) return false;
+          if (!q) return true;
+          const hay = `${m.code} ${m.name} ${m.englishName} ${m.motherName} ${m.phone} ${m.fayda} ${m.ethnicity} ${m.education} ${m.subcity} ${m.woreda} ${m.houseNo} ${m.recruiter || ""}`.toLowerCase();
+          return hay.includes(q);
+        });
+
+        const tbody = document.getElementById("supportersTableBody");
+        if (!tbody) return;
+        if (!filtered.length) {
+          tbody.innerHTML = `<tr><td colspan="15" class="text-center py-6 text-slate-500 font-bold">ምንም ደጋፊ አባል አልተገኘም።</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = filtered
+          .map((m, idx) => {
+            const addr = `${m.subcity || "ጉለሌ"} · ወ.${m.woreda || "9"}${m.houseNo ? ` · ቤ.${m.houseNo}` : ""}`;
+            return `<tr>
+              <td class="font-bold text-slate-500">${idx + 1}</td>
+              <td>${renderPhotoThumb(m)}</td>
+              <td class="font-mono text-xs font-extrabold text-indigo-900">${escapeHtml(m.code)}</td>
+              <td>
+                <div class="font-extrabold text-slate-900">${escapeHtml(m.name)}</div>
+                <div class="text-[11px] text-slate-500">${escapeHtml(m.englishName || transliterateAmharicToEnglish(m.name))}</div>
+              </td>
+              <td><span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[11px] font-extrabold">ደጋፊ አባል</span></td>
+              <td>${escapeHtml(m.motherName || "-")}</td>
+              <td class="text-xs">${escapeHtml(addr)}</td>
+              <td class="font-semibold">${escapeHtml(m.phone || "-")}</td>
+              <td>${escapeHtml(m.education)}</td>
+              <td>${escapeHtml(m.ethnicity)}</td>
+              <td class="font-bold">ቤተሰብ ${escapeHtml(m.family)}</td>
+              <td class="font-bold">${formatBirr(m.salary)}</td>
+              <td class="font-extrabold text-emerald-800">${formatBirr(m.contrib)}</td>
+              <td>${renderDocBadges(m)}</td>
+              <td class="no-print whitespace-nowrap">
+                <div class="flex items-center gap-1">
+                  <button type="button" class="btn btn-sm btn-ghost view-profile-btn" data-id="${escapeHtml(m.id)}" title="ሙሉ መረጃና ማስረጃ">🪪</button>
+                  <button type="button" class="btn btn-sm btn-primary edit-member-btn" data-id="${escapeHtml(m.id)}" title="አስተካክል">✎</button>
+                  <button type="button" class="btn btn-sm btn-danger delete-member-btn" data-id="${escapeHtml(m.id)}" title="ሰርዝ">🗑</button>
+                </div>
+              </td>
+            </tr>`;
+          })
+          .join("");
+      }
+
+      document.getElementById("supSearchInput")?.addEventListener("input", renderSupportersView);
+      document.getElementById("supFamilyFilter")?.addEventListener("change", renderSupportersView);
+      document.getElementById("supGenderFilter")?.addEventListener("change", renderSupportersView);
+      document.getElementById("openAddSupporterBtn")?.addEventListener("click", () => openMemberModal(null, "ደጋፊ አባል"));
+
+      document.getElementById("exportSupportersCsvBtn")?.addEventListener("click", () => {
+        const supporters = appState.members.filter((m) => m.membershipLevel === "ደጋፊ አባል");
+        if (!supporters.length) {
+          showToast("ለማውረድ የተመዘገበ ደጋፊ አባል የለም።", true);
+          return;
+        }
+        const headers = [
+          "ተ.ቁ", "ኮድ", "ሙሉ ስም", "ስም በእንግሊዘኛ", "የአባልነት ደረጃ",
+          "የእናት ስም", "ክፍለ ከተማ", "ወረዳ", "የቤት ቁጥር", "ስልክ",
+          "የፋይዳ ቁጥር", "ጾታ", "ቤተሰብ", "ትምህርት", "ብሔር", "ደመወዝ", "መዋጮ"
+        ];
+        const rows = supporters.map((m, i) => [
+          i + 1, m.code, m.name, m.englishName || transliterateAmharicToEnglish(m.name),
+          m.membershipLevel, m.motherName || "", m.subcity || "", m.woreda || "",
+          m.houseNo || "", m.phone || "", m.fayda || "", m.gender, m.family,
+          m.education, m.ethnicity, m.salary, m.contrib
+        ]);
+        const csvContent = "\uFEFF" + [headers, ...rows]
+          .map((r) => r.map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(","))
+          .join("\n");
+        const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "degafi_abalat_mereta.csv";
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast("የደጋፊ አባላት CSV ወርዷል።");
+      });
+
+      function renderLeadership() {
+        const grid = document.getElementById("leadershipRosterGrid");
+        if (!grid) return;
+        const activeHibret = getActiveHibret();
+        const leaders = appState.members.filter(
+          (m) => (!activeHibret || m.hibret === activeHibret) && m.role && m.role !== "መደበኛ አባል"
+        );
+        if (!leaders.length) {
+          grid.innerHTML = `<div class="col-span-full text-sm text-slate-500 py-6 text-center">የህብረት አመራር አልተመዘገበም።</div>`;
+          return;
+        }
+        grid.innerHTML = leaders
+          .map(
+            (m) => `<div class="rounded-2xl border border-slate-200 bg-slate-50/60 p-4 flex flex-col justify-between gap-3">
+              <div class="flex items-start gap-3">
+                ${renderPhotoThumb(m)}
+                <div class="min-w-0 flex-1">
+                  <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-950 text-xs font-extrabold">${escapeHtml(m.role)}</span>
+                  <div class="text-base font-extrabold text-slate-900 mt-1">${escapeHtml(m.name)}</div>
+                  <div class="text-xs text-slate-500">${escapeHtml(m.code)} · ቤተሰብ ${escapeHtml(m.family)}</div>
+                </div>
+              </div>
+              <div class="text-xs text-slate-700 space-y-1 border-t border-slate-200 pt-2.5">
+                <div><strong>ስልክ:</strong> ${escapeHtml(m.phone || "-")}</div>
+                <div><strong>ትምህርት:</strong> ${escapeHtml(m.education)} · <strong>ብሔር:</strong> ${escapeHtml(m.ethnicity)}</div>
+                <div><strong>ወርሃዊ መዋጮ:</strong> <span class="font-extrabold text-emerald-800">${formatBirr(m.contrib)}</span></div>
+              </div>
+              <div class="flex justify-end gap-1.5 no-print">
+                <button type="button" class="btn btn-sm btn-ghost view-profile-btn" data-id="${escapeHtml(m.id)}">ማስረጃ እይ</button>
+                <button type="button" class="btn btn-sm btn-primary edit-member-btn" data-id="${escapeHtml(m.id)}">አስተካክል</button>
+              </div>
+            </div>`
+          )
+          .join("");
+      }
+
+      // Core Leadership & Joint Liability Forms
+      function populateCoreLeadershipSelectors() {
+        const dl = document.getElementById("membersDatalist");
+        const mSel = document.getElementById("memberSelect");
+        const lSel = document.getElementById("leaderSelect");
+
+        if (dl) {
+          dl.innerHTML = appState.members
+            .map((m) => `<option value="${escapeHtml(m.name)}">${escapeHtml(m.code)} · ${escapeHtml(m.fayda || "")}</option>`)
+            .join("");
+        }
+
+        const memberOptions =
+          `<option value="">-- አባል ይምረጡ --</option>` +
+          appState.members
+            .map((m) => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.code)} — ${escapeHtml(m.name)}</option>`)
+            .join("");
+
+        if (mSel) {
+          const prev = mSel.value;
+          mSel.innerHTML = memberOptions;
+          if (prev) mSel.value = prev;
+        }
+
+        if (lSel) {
+          const prevL = lSel.value;
+          lSel.innerHTML =
+            `<option value="">-- አመራር ይምረጡ --</option>` +
+            appState.members
+              .map(
+                (m) =>
+                  `<option value="${escapeHtml(m.id)}">${escapeHtml(m.code)} — ${escapeHtml(m.name)} (${escapeHtml(m.role)})</option>`
+              )
+              .join("");
+          if (prevL) lSel.value = prevL;
+        }
+      }
+
+      function renderCoreAndJointLiability() {
+        populateCoreLeadershipSelectors();
+
+        const meta = appState.coreFormMeta || createDefaultState().coreFormMeta;
+        const clDate = document.getElementById("clMetaDate");
+        const clTime = document.getElementById("clMetaTime");
+        const clVenue = document.getElementById("clMetaVenue");
+        const clFam = document.getElementById("clMetaFamily");
+        const clAgenda = document.getElementById("clAgendaEditable");
+
+        if (clDate && document.activeElement !== clDate) clDate.value = meta.date || "";
+        if (clTime && document.activeElement !== clTime) clTime.value = meta.time || "";
+        if (clVenue && document.activeElement !== clVenue) clVenue.value = meta.venue || "";
+        if (clFam && document.activeElement !== clFam) clFam.value = meta.familyNo || "";
+        if (clAgenda && document.activeElement !== clAgenda && meta.agenda) {
+          clAgenda.textContent = meta.agenda;
+        }
+
+        const levelBoxes = document.querySelectorAll("#clLevelCheckboxes input[type='checkbox']");
+        levelBoxes.forEach((cb, i) => {
+          cb.checked = Boolean(meta.levels && meta.levels[i]);
+        });
+
+        const coreList = (appState.coreLeadership && appState.coreLeadership.selectedCoreMembers) || [];
+        const filterQ = (document.getElementById("coreTableFilter")?.value || "").trim().toLowerCase();
+        const visibleCore = coreList.filter((r) => {
+          if (!filterQ) return true;
+          return `${r.fullName || ""} ${r.faydaId || ""} ${r.educationLevel || ""} ${r.educationType || ""} ${r.ethnicity || ""} ${r.category || ""}`
+            .toLowerCase()
+            .includes(filterQ);
+        });
+
+        const coreBadge = document.getElementById("coreCountBadge");
+        if (coreBadge) coreBadge.textContent = String(coreList.length);
+
+        const coreTbody = document.getElementById("coreTableBody");
+        if (coreTbody) {
+          if (!visibleCore.length) {
+            coreTbody.innerHTML = `<tr><td colspan="13" class="text-center py-5 text-slate-500 font-bold">በኮር የተለዩ አባላት የሉም። ከላይ ባለው መምረጫ ይጨምሩ ወይም ባዶ መስመር ይክፈቱ።</td></tr>`;
+          } else {
+            coreTbody.innerHTML = visibleCore
+              .map((r, idx) => {
+                const realIdx = coreList.indexOf(r);
+                return `<tr data-core-idx="${realIdx}">
+                  <td class="font-bold text-slate-500">${idx + 1}</td>
+                  <td><input type="text" class="core-cell-input core-field" data-field="fullName" value="${escapeHtml(r.fullName || "")}" /></td>
+                  <td><input type="text" class="core-cell-input core-field" data-field="faydaId" value="${escapeHtml(r.faydaId || "")}" /></td>
+                  <td><input type="text" class="core-cell-input core-field" data-field="educationLevel" value="${escapeHtml(r.educationLevel || "")}" /></td>
+                  <td><input type="text" class="core-cell-input core-field" data-field="educationType" value="${escapeHtml(r.educationType || "")}" /></td>
+                  <td><input type="text" class="core-cell-input core-field" data-field="tenure" value="${escapeHtml(r.tenure || "")}" /></td>
+                  <td><input type="text" class="core-cell-input core-field" data-field="gender" value="${escapeHtml(r.gender || "")}" /></td>
+                  <td><input type="text" class="core-cell-input core-field" data-field="age" value="${escapeHtml(r.age || "")}" /></td>
+                  <td><input type="text" class="core-cell-input core-field" data-field="experience" value="${escapeHtml(r.experience || "")}" /></td>
+                  <td><input type="text" class="core-cell-input core-field" data-field="strength" value="${escapeHtml(r.strength || "")}" /></td>
+                  <td><input type="text" class="core-cell-input core-field" data-field="ethnicity" value="${escapeHtml(r.ethnicity || "")}" /></td>
+                  <td><input type="text" class="core-cell-input core-field" data-field="category" value="${escapeHtml(r.category || "")}" /></td>
+                  <td class="no-print"><button type="button" class="btn btn-sm btn-danger del-core-row-btn" data-core-idx="${realIdx}">🗑</button></td>
+                </tr>`;
+              })
+              .join("");
+          }
+        }
+
+        const leadersList = (appState.coreLeadership && appState.coreLeadership.attendedLeaders) || [];
+        const leaderBadge = document.getElementById("leaderCountBadge");
+        if (leaderBadge) leaderBadge.textContent = String(leadersList.length);
+
+        const leadersTbody = document.getElementById("leadersTableBody");
+        if (leadersTbody) {
+          if (!leadersList.length) {
+            leadersTbody.innerHTML = `<tr><td colspan="8" class="text-center py-5 text-slate-500 font-bold">በስብሰባ የተገኙ የህብረት አመራሮች ዝርዝር ባዶ ነው።</td></tr>`;
+          } else {
+            leadersTbody.innerHTML = leadersList
+              .map(
+                (r, idx) => `<tr data-leader-idx="${idx}">
+                  <td class="font-bold text-slate-500">${idx + 1}</td>
+                  <td><input type="text" class="core-cell-input leader-field" data-field="fullName" value="${escapeHtml(r.fullName || "")}" /></td>
+                  <td><input type="text" class="core-cell-input leader-field" data-field="faydaId" value="${escapeHtml(r.faydaId || "")}" /></td>
+                  <td><input type="text" class="core-cell-input leader-field" data-field="role" value="${escapeHtml(r.role || "")}" /></td>
+                  <td><input type="text" class="core-cell-input leader-field" data-field="phoneNote" value="${escapeHtml(r.phoneNote || "")}" /></td>
+                  <td><input type="text" class="core-cell-input leader-field" data-field="signature" value="${escapeHtml(r.signature || "")}" /></td>
+                  <td><input type="text" class="core-cell-input leader-field" data-field="date" value="${escapeHtml(r.date || "")}" /></td>
+                  <td class="no-print"><button type="button" class="btn btn-sm btn-danger del-leader-row-btn" data-leader-idx="${idx}">🗑</button></td>
+                </tr>`
+              )
+              .join("");
+          }
+        }
+
+        const jlMeta = (appState.jointLiability && appState.jointLiability.meta) || createDefaultState().jointLiability.meta;
+        const jlDate = document.getElementById("jlMetaDate");
+        const jlTime = document.getElementById("jlMetaTime");
+        const jlVenue = document.getElementById("jlMetaVenue");
+        const jlFam = document.getElementById("jlMetaFamilyNo");
+        const jlGroup = document.getElementById("jlMetaGroupName");
+        const jlTotal = document.getElementById("jlMetaTotalMembers");
+        const jlAgree = document.getElementById("jlAgreementText");
+
+        if (jlDate && document.activeElement !== jlDate) jlDate.value = jlMeta.date || "";
+        if (jlTime && document.activeElement !== jlTime) jlTime.value = jlMeta.time || "";
+        if (jlVenue && document.activeElement !== jlVenue) jlVenue.value = jlMeta.venue || "";
+        if (jlFam && document.activeElement !== jlFam) jlFam.value = jlMeta.familyNo || "";
+        if (jlGroup && document.activeElement !== jlGroup) jlGroup.value = jlMeta.groupName || "";
+        if (jlTotal && document.activeElement !== jlTotal) jlTotal.value = jlMeta.totalMembers || "";
+        if (jlAgree && document.activeElement !== jlAgree && jlMeta.agreementText) {
+          jlAgree.textContent = jlMeta.agreementText;
+        }
+
+        const jlRows = (appState.jointLiability && appState.jointLiability.rows) || [];
+        const jlTbody = document.getElementById("jlTableBody");
+        if (jlTbody) {
+          jlTbody.innerHTML = jlRows
+            .map(
+              (r, idx) => `<tr data-jl-idx="${idx}">
+                <td class="font-bold text-slate-500">${idx + 1}</td>
+                <td><input type="text" class="jl-cell-input jl-field" data-field="fullName" value="${escapeHtml(r.fullName || "")}" placeholder="ሙሉ ስም..." /></td>
+                <td><input type="text" class="jl-cell-input jl-field" data-field="faydaId" value="${escapeHtml(r.faydaId || "")}" placeholder="ፋይዳ / መታወቂያ..." /></td>
+                <td><input type="text" class="jl-cell-input jl-field" data-field="education" value="${escapeHtml(r.education || "")}" placeholder="ትምህርት..." /></td>
+                <td><input type="text" class="jl-cell-input jl-field" data-field="jobRole" value="${escapeHtml(r.jobRole || "")}" placeholder="ሥራ / ኃላፊነት..." /></td>
+                <td><input type="text" class="jl-cell-input jl-field" data-field="phone" value="${escapeHtml(r.phone || "")}" placeholder="ስልክ..." /></td>
+                <td><input type="text" class="jl-cell-input jl-field" data-field="signature" value="${escapeHtml(r.signature || "")}" placeholder="ፊርማ..." /></td>
+                <td class="no-print"><button type="button" class="btn btn-sm btn-danger del-jl-row-btn" data-jl-idx="${idx}">🗑</button></td>
+              </tr>`
+            )
+            .join("");
+        }
+      }
+
+      function persistCoreFormMeta() {
+        const levelBoxes = Array.from(document.querySelectorAll("#clLevelCheckboxes input[type='checkbox']"));
+        appState.coreFormMeta = {
+          date: document.getElementById("clMetaDate")?.value || "",
+          time: document.getElementById("clMetaTime")?.value || "",
+          venue: document.getElementById("clMetaVenue")?.value || "",
+          familyNo: document.getElementById("clMetaFamily")?.value || "",
+          agenda: document.getElementById("clAgendaEditable")?.textContent || "",
+          levels: levelBoxes.map((b) => b.checked)
+        };
+        saveState();
+      }
+
+      ["clMetaDate", "clMetaTime", "clMetaVenue", "clMetaFamily"].forEach((id) => {
+        document.getElementById(id)?.addEventListener("change", persistCoreFormMeta);
+      });
+      document.getElementById("clAgendaEditable")?.addEventListener("blur", persistCoreFormMeta);
+      document.getElementById("clLevelCheckboxes")?.addEventListener("change", persistCoreFormMeta);
+
+      document.getElementById("addSelectedMemberToCoreBtn")?.addEventListener("click", () => {
+        const selId = document.getElementById("memberSelect")?.value || "";
+        const searchVal = (document.getElementById("memberSearchInput")?.value || "").trim().toLowerCase();
+        const category = document.getElementById("coreLevelSelect")?.value || "ለህብረት አመራር";
+
+        let chosen = appState.members.find((m) => m.id === selId);
+        if (!chosen && searchVal) {
+          chosen = appState.members.find((m) =>
+            `${m.name} ${m.code} ${m.fayda || ""}`.toLowerCase().includes(searchVal)
+          );
+        }
+
+        if (!chosen) {
+          showToast("እባክዎ ከዝርዝር አባል ይምረጡ ወይም ይፈልጉ።", true);
+          return;
+        }
+
+        if (!appState.coreLeadership) appState.coreLeadership = { selectedCoreMembers: [], attendedLeaders: [] };
+        appState.coreLeadership.selectedCoreMembers.push({
+          fullName: chosen.name,
+          faydaId: chosen.fayda || chosen.code || "",
+          educationLevel: chosen.education || "",
+          educationType: chosen.educationType || "",
+          tenure: chosen.registeredDate || "",
+          gender: chosen.gender || "",
+          age: "",
+          experience: "",
+          strength: "",
+          ethnicity: chosen.ethnicity || "",
+          category
+        });
+        saveState();
+        renderCoreAndJointLiability();
+        showToast(`${chosen.name} ወደ ኮር ሰንጠረዥ ተጨምረዋል።`);
+      });
+
+      document.getElementById("addBlankCoreRowBtn")?.addEventListener("click", () => {
+        if (!appState.coreLeadership) appState.coreLeadership = { selectedCoreMembers: [], attendedLeaders: [] };
+        appState.coreLeadership.selectedCoreMembers.push({
+          fullName: "",
+          faydaId: "",
+          educationLevel: "",
+          educationType: "",
+          tenure: "",
+          gender: "",
+          age: "",
+          experience: "",
+          strength: "",
+          ethnicity: "",
+          category: document.getElementById("coreLevelSelect")?.value || "ለህብረት አመራር"
+        });
+        saveState();
+        renderCoreAndJointLiability();
+      });
+
+      document.getElementById("coreTableBody")?.addEventListener("input", (e) => {
+        const inp = e.target.closest(".core-field");
+        if (!inp) return;
+        const tr = inp.closest("tr");
+        const idx = Number(tr?.getAttribute("data-core-idx"));
+        const field = inp.getAttribute("data-field");
+        if (Number.isNaN(idx) || !field || !appState.coreLeadership?.selectedCoreMembers[idx]) return;
+        appState.coreLeadership.selectedCoreMembers[idx][field] = inp.value;
+        saveState();
+      });
+
+      document.getElementById("coreTableBody")?.addEventListener("click", (e) => {
+        const btn = e.target.closest(".del-core-row-btn");
+        if (!btn) return;
+        const idx = Number(btn.getAttribute("data-core-idx"));
+        if (Number.isNaN(idx)) return;
+        appState.coreLeadership.selectedCoreMembers.splice(idx, 1);
+        saveState();
+        renderCoreAndJointLiability();
+      });
+
+      document.getElementById("coreTableFilter")?.addEventListener("input", renderCoreAndJointLiability);
+
+      document.getElementById("exportCoreCsvBtn")?.addEventListener("click", () => {
+        const rows = (appState.coreLeadership && appState.coreLeadership.selectedCoreMembers) || [];
+        if (!rows.length) {
+          showToast("የሚወርድ የኮር መረጃ የለም።", true);
+          return;
+        }
+        const headers = [
+          "ተ.ቁ", "ሙሉ ስም", "የፋይዳ / መታወቂያ ቁጥር", "የትምህርት ደረጃ", "የትምህርት ዓይነት",
+          "የአባልነት ዘመን", "ፆታ", "እድሜ", "የሥራ ልምድ", "ጠንካራ ጎን", "ብሔር", "የኮር ምድብ"
+        ];
+        const data = rows.map((r, i) => [
+          i + 1, r.fullName, r.faydaId, r.educationLevel, r.educationType,
+          r.tenure, r.gender, r.age, r.experience, r.strength, r.ethnicity, r.category
+        ]);
+        downloadCsvRows(headers, data, "core_leadership_selection.csv");
+        showToast("የኮር አባላት CSV ወርዷል።");
+      });
+
+      document.getElementById("addLeaderToTableBtn")?.addEventListener("click", () => {
+        const selId = document.getElementById("leaderSelect")?.value || "";
+        const searchVal = (document.getElementById("leaderSearchInput")?.value || "").trim().toLowerCase();
+        const roleVal = (document.getElementById("leaderRoleInput")?.value || "").trim();
+
+        let chosen = appState.members.find((m) => m.id === selId);
+        if (!chosen && searchVal) {
+          chosen = appState.members.find((m) =>
+            `${m.name} ${m.code} ${m.fayda || ""}`.toLowerCase().includes(searchVal)
+          );
+        }
+
+        if (!chosen) {
+          showToast("እባክዎ አመራር ይምረጡ ወይም ይፈልጉ።", true);
+          return;
+        }
+
+        if (!appState.coreLeadership) appState.coreLeadership = { selectedCoreMembers: [], attendedLeaders: [] };
+        appState.coreLeadership.attendedLeaders.push({
+          fullName: chosen.name,
+          faydaId: chosen.fayda || chosen.code || "",
+          role: roleVal || chosen.role || "የህብረት አመራር",
+          phoneNote: chosen.phone || "",
+          signature: "",
+          date: todayIsoStr()
+        });
+        saveState();
+        renderAll();
+        showToast(`${chosen.name} በአመራር ዝርዝር ተጨምረዋል።`);
+      });
+
+      document.getElementById("addBlankLeaderRowBtn")?.addEventListener("click", () => {
+        if (!appState.coreLeadership) appState.coreLeadership = { selectedCoreMembers: [], attendedLeaders: [] };
+        appState.coreLeadership.attendedLeaders.push({
+          fullName: "",
+          faydaId: "",
+          role: "",
+          phoneNote: "",
+          signature: "",
+          date: ""
+        });
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById("leadersTableBody")?.addEventListener("input", (e) => {
+        const inp = e.target.closest(".leader-field");
+        if (!inp) return;
+        const tr = inp.closest("tr");
+        const idx = Number(tr?.getAttribute("data-leader-idx"));
+        const field = inp.getAttribute("data-field");
+        if (Number.isNaN(idx) || !field || !appState.coreLeadership?.attendedLeaders[idx]) return;
+        appState.coreLeadership.attendedLeaders[idx][field] = inp.value;
+        saveState();
+      });
+
+      document.getElementById("leadersTableBody")?.addEventListener("click", (e) => {
+        const btn = e.target.closest(".del-leader-row-btn");
+        if (!btn) return;
+        const idx = Number(btn.getAttribute("data-leader-idx"));
+        if (Number.isNaN(idx)) return;
+        appState.coreLeadership.attendedLeaders.splice(idx, 1);
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById("exportLeadersCsvBtn")?.addEventListener("click", () => {
+        const rows = (appState.coreLeadership && appState.coreLeadership.attendedLeaders) || [];
+        if (!rows.length) {
+          showToast("የሚወርድ የአመራር መረጃ የለም።", true);
+          return;
+        }
+        const headers = ["ተ.ቁ", "ሙሉ ስም", "የፋይዳ / መታወቂያ ቁጥር", "በህብረት ያለው ኃላፊነት", "ስልክ / ማስታወሻ", "ፊርማ", "ቀን"];
+        const data = rows.map((r, i) => [
+          i + 1, r.fullName, r.faydaId, r.role, r.phoneNote, r.signature, r.date
+        ]);
+        downloadCsvRows(headers, data, "hibret_leaders_attendance.csv");
+        showToast("የአመራር CSV ወርዷል።");
+      });
+
+      function persistJointLiabilityMeta() {
+        if (!appState.jointLiability) appState.jointLiability = createDefaultState().jointLiability;
+        appState.jointLiability.meta = {
+          date: document.getElementById("jlMetaDate")?.value || "",
+          time: document.getElementById("jlMetaTime")?.value || "",
+          venue: document.getElementById("jlMetaVenue")?.value || "",
+          familyNo: document.getElementById("jlMetaFamilyNo")?.value || "",
+          groupName: document.getElementById("jlMetaGroupName")?.value || "",
+          totalMembers: document.getElementById("jlMetaTotalMembers")?.value || "",
+          agreementText: document.getElementById("jlAgreementText")?.textContent || ""
+        };
+        saveState();
+      }
+
+      ["jlMetaDate", "jlMetaTime", "jlMetaVenue", "jlMetaFamilyNo", "jlMetaGroupName", "jlMetaTotalMembers"].forEach((id) => {
+        document.getElementById(id)?.addEventListener("change", persistJointLiabilityMeta);
+      });
+      document.getElementById("jlAgreementText")?.addEventListener("blur", persistJointLiabilityMeta);
+
+      document.getElementById("jlTableBody")?.addEventListener("input", (e) => {
+        const inp = e.target.closest(".jl-field");
+        if (!inp) return;
+        const tr = inp.closest("tr");
+        const idx = Number(tr?.getAttribute("data-jl-idx"));
+        const field = inp.getAttribute("data-field");
+        if (Number.isNaN(idx) || !field || !appState.jointLiability?.rows[idx]) return;
+        appState.jointLiability.rows[idx][field] = inp.value;
+        saveState();
+      });
+
+      document.getElementById("addJlRowBtn")?.addEventListener("click", () => {
+        if (!appState.jointLiability) appState.jointLiability = createDefaultState().jointLiability;
+        appState.jointLiability.rows.push({
+          no: String(appState.jointLiability.rows.length + 1),
+          fullName: "",
+          faydaId: "",
+          education: "",
+          jobRole: "",
+          phone: "",
+          signature: ""
+        });
+        saveState();
+        renderCoreAndJointLiability();
+      });
+
+      document.getElementById("jlTableBody")?.addEventListener("click", (e) => {
+        const btn = e.target.closest(".del-jl-row-btn");
+        if (!btn) return;
+        const idx = Number(btn.getAttribute("data-jl-idx"));
+        if (Number.isNaN(idx)) return;
+        appState.jointLiability.rows.splice(idx, 1);
+        saveState();
+        renderCoreAndJointLiability();
+      });
+
+      document.getElementById("resetJlFormBtn")?.addEventListener("click", () => {
+        if (!confirm("የህብረት ኃላፊነት መስመሮችን ማጽዳት ይፈልጋሉ?")) return;
+        appState.jointLiability = createDefaultState().jointLiability;
+        saveState();
+        renderCoreAndJointLiability();
+        showToast("ቅጹ ተጸድቷል።");
+      });
+
+      // CSV Export, Excel/CSV Import & JSON Backup
+      function exportMembersCsv() {
+        if (!appState.members.length) {
+          showToast("ለማውረድ የተመዘገበ አባል የለም።", true);
+          return;
+        }
+        const headers = [
+          "ተ.ቁ", "ኮድ", "ሙሉ ስም", "ስም በእንግሊዘኛ", "የአባልነት ደረጃ",
+          "የእናት ስም", "ክፍለ ከተማ", "ወረዳ", "የቤት ቁጥር", "ስልክ",
+          "የፋይዳ ቁጥር", "የፓርቲ መታወቂያ", "ጾታ", "ቤተሰብ", "ትምህርት", "ብሔር",
+          "የህብረት ኃላፊነት", "የተደራጀበት ህብረት", "ደመወዝ", "መዋጮ", "የመለመላቸው ሰው"
+        ];
+        const rows = appState.members.map((m, i) => [
+          i + 1, m.code, m.name, m.englishName || transliterateAmharicToEnglish(m.name),
+          m.membershipLevel, m.motherName || "", m.subcity || "", m.woreda || "",
+          m.houseNo || "", m.phone || "", m.fayda || "", m.partyId || "", m.gender, m.family,
+          m.education, m.ethnicity, m.role, m.hibret || "", m.salary, m.contrib, m.recruiter || ""
+        ]);
+        downloadCsvRows(headers, rows, "selam_health_center_members.csv");
+        showToast("የአባላት CSV ፋይል ወርዷል።");
+      }
+
+      document.getElementById("topExportCsvBtn")?.addEventListener("click", exportMembersCsv);
+      document.querySelectorAll(".export-csv-trigger").forEach((btn) => {
+        btn.addEventListener("click", exportMembersCsv);
+      });
+
+      function updateUndoImportButtons() {
+        const hasSnap = Boolean(appState.lastImportSnapshot && Array.isArray(appState.lastImportSnapshot.members));
+        const btn1 = document.getElementById("undoLastImportBtn");
+        const btn2 = document.getElementById("undoLastImportBtnDir");
+        if (btn1) btn1.classList.toggle("hidden", !hasSnap);
+        if (btn2) btn2.classList.toggle("hidden", !hasSnap);
+      }
+
+      function undoLastImport() {
+        const snap = appState.lastImportSnapshot;
+        if (!snap || !Array.isArray(snap.members)) {
+          showToast("የሚቀለበስ የማስገባት ሂደት የለም።", true);
+          return;
+        }
+        appState.members = snap.members.map((m, idx) => normalizeMember(m, idx));
+        appState.lastImportSnapshot = null;
+        saveState();
+        renderAll();
+        showToast("የገባው የExcel / CSV መረጃ ተቀልብሷል።");
+      }
+
+      document.getElementById("undoLastImportBtn")?.addEventListener("click", undoLastImport);
+      document.getElementById("undoLastImportBtnDir")?.addEventListener("click", undoLastImport);
+
+      document.getElementById("importExcelInput")?.addEventListener("change", (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        if (typeof XLSX === "undefined") {
+          showToast("የExcel ማንበቢያ (SheetJS) አልተጫነም።", true);
+          e.target.value = "";
+          return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          try {
+            const data = new Uint8Array(ev.target.result);
+            const workbook = XLSX.read(data, { type: "array" });
+            const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+            const jsonRows = XLSX.utils.sheet_to_json(firstSheet, { defval: "" });
+            if (!jsonRows.length) {
+              showToast("በፋይሉ ውስጥ ምንም መረጃ አልተገኘም።", true);
+              return;
+            }
+
+            appState.lastImportSnapshot = {
+              importedAt: new Date().toISOString(),
+              members: appState.members.map((m) => ({ ...m, docs: { ...(m.docs || {}) } }))
+            };
+
+            let addedCount = 0;
+            jsonRows.forEach((row) => {
+              const name = String(
+                row["ሙሉ ስም"] || row["ስም"] || row["Name"] || row["Full Name"] || row["name"] || ""
+              ).trim();
+              if (!name) return;
+
+              const subcity = String(row["ክፍለ ከተማ"] || row["Subcity"] || "ጉለሌ").trim() || "ጉለሌ";
+              const woreda = String(row["ወረዳ"] || row["Woreda"] || "9").trim() || "9";
+              const houseNo = String(row["የቤት ቁጥር"] || row["House No"] || "").trim();
+              const salary = Number(row["ደመወዝ"] || row["Salary"] || 0) || 0;
+              const rawContrib = row["መዋጮ"] || row["Contribution"] || "";
+              const contrib =
+                rawContrib !== "" && !Number.isNaN(Number(rawContrib))
+                  ? Number(rawContrib)
+                  : calculateContributionBySalary(salary);
+
+              const member = normalizeMember(
+                {
+                  id: `m-imp-${Date.now()}-${addedCount}`,
+                  code: String(row["ኮድ"] || row["Code"] || "").trim() || generateMemberCode(subcity, woreda, houseNo),
+                  subcity,
+                  woreda,
+                  houseNo,
+                  name,
+                  englishName: String(row["ስም በእንግሊዘኛ"] || row["English Name"] || "").trim() || transliterateAmharicToEnglish(name),
+                  motherName: String(row["የእናት ስም"] || row["Mother Name"] || "").trim(),
+                  phone: String(row["ስልክ"] || row["Phone"] || "").trim(),
+                  fayda: String(row["የፋይዳ ቁጥር"] || row["Fayda"] || "").trim(),
+                  partyId: String(row["የፓርቲ መታወቂያ"] || row["Party ID"] || "").trim(),
+                  gender: String(row["ጾታ"] || row["Gender"] || "").includes("ሴ") ? "ሴት" : "ወንድ",
+                  family: String(row["ቤተሰብ"] || row["Family"] || "1").replace(/[^1-6]/g, "") || "1",
+                  education: String(row["ትምህርት"] || row["Education"] || "BSC").trim() || "BSC",
+                  ethnicity: String(row["ብሔር"] || row["Ethnicity"] || "ሌላ").trim() || "ሌላ",
+                  role: String(row["የህብረት ኃላፊነት"] || row["Role"] || "መደበኛ አባል").trim() || "መደበኛ አባል",
+                  hibret: String(row["የተደራጀበት ህብረት"] || row["Hibret"] || "የሰላም ጤና ጣብያ ህብረት").trim(),
+                  salary,
+                  contrib,
+                  membershipLevel: String(row["የአባልነት ደረጃ"] || row["Level"] || "ሙሉ አባል").trim(),
+                  recruiter: String(row["የመለመላቸው ሰው"] || row["Recruiter"] || "").trim()
+                },
+                appState.members.length + addedCount
+              );
+
+              appState.members.push(member);
+              addedCount += 1;
+            });
+
+            saveState();
+            renderAll();
+            showToast(`${addedCount} አባላት ከፋይል ተጨምረዋል።`);
+          } catch (err) {
+            console.error(err);
+            showToast("ፋይሉን ማንበብ አልተቻለም።", true);
+          }
+        };
+        reader.readAsArrayBuffer(file);
+        e.target.value = "";
+      });
+
+      document.getElementById("downloadJsonBtn")?.addEventListener("click", () => {
+        const payload = JSON.stringify({ exportedAt: new Date().toISOString(), state: appState }, null, 2);
+        const blob = new Blob([payload], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `selam_health_center_backup_${todayIsoStr()}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast("JSON መጠባበቂያ ወርዷል።");
+      });
+
+      document.getElementById("importJsonInput")?.addEventListener("change", (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          try {
+            const parsed = JSON.parse(String(ev.target.result || "{}"));
+            const nextState = parsed && parsed.state ? parsed.state : parsed;
+            appState = normalizeState(nextState);
+            saveState();
+            renderAll();
+            showToast("JSON መጠባበቂያ በተሳካ ሁኔታ ተመልሷል።");
+          } catch (err) {
+            showToast("የJSON ፋይል ትክክል አይደለም።", true);
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = "";
+      });
+
+      document.getElementById("restoreSampleDataBtn")?.addEventListener("click", () => {
+        if (!confirm("ሁሉንም መረጃ ወደ መነሻ ናሙና ይመለስ?")) return;
+        appState = createDefaultState();
+        saveState();
+        renderAll();
+        showToast("የመነሻ ናሙና መረጃ ተመልሷል።");
+      });
+
+      // Branded Printing
+      function printWithBrandedHeader(reportTitle, subNote) {
+        const titleEl = document.getElementById("printHeaderReportTitle");
+        const subEl = document.getElementById("printHeaderSubNote");
+        const dateEl = document.getElementById("printHeaderDateText");
+        const fullEl = document.getElementById("printHeaderFullCount");
+        const candEl = document.getElementById("printHeaderCandCount");
+        const supEl = document.getElementById("printHeaderSupCount");
+
+        if (titleEl) titleEl.textContent = reportTitle || "ሪፖርት";
+        if (subEl) subEl.textContent = subNote || "በስማርት አፕ የታተመ ይፋዊ መዝገብ";
+        if (dateEl) {
+          dateEl.textContent = new Date().toLocaleDateString("am-ET", {
+            year: "numeric",
+            month: "long",
+            day: "numeric"
+          });
+        }
+
+        const fullCount = appState.members.filter((m) => m.membershipLevel === "ሙሉ አባል").length;
+        const candCount = appState.members.filter((m) => m.membershipLevel === "እጩ አባል").length;
+        const supCount = appState.members.filter((m) => m.membershipLevel === "ደጋፊ አባል").length;
+
+        if (fullEl) fullEl.textContent = String(fullCount);
+        if (candEl) candEl.textContent = String(candCount);
+        if (supEl) supEl.textContent = String(supCount);
+
+        window.print();
+        setTimeout(() => {
+          document.body.classList.remove("printing-table-only");
+          document.body.classList.remove("printing-member-detail");
+          document.body.classList.remove("printing-full-register");
+        }, 350);
+      }
+
+      document.getElementById("topPrintBtn")?.addEventListener("click", () => {
+        const activeSec = document.querySelector(".view-section.active");
+        const secTitle = activeViewTitle?.textContent?.trim() || "ሪፖርት";
+        if (activeSec && activeSec.id === "view-manual-report") {
+          printFullManualReport();
+          return;
+        }
+        printWithBrandedHeader(secTitle, "የጉለሌ ክፍለ ከተማ ወረዳ 9 የሰላም ጤና ጣብያ የብልፅግና ህብረት");
+      });
+
+      document.querySelectorAll(".branded-print-trigger").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const title = btn.getAttribute("data-print-title") || "ሪፖርት";
+          printWithBrandedHeader(title, "የጉለሌ ክፍለ ከተማ ወረዳ 9 የሰላም ጤና ጣብያ የብልፅግና ህብረት");
+        });
+      });
+
+      document.getElementById("clPrintBtn")?.addEventListener("click", () => {
+        persistCoreFormMeta();
+        printWithBrandedHeader(
+          "የህብረት ኮር አመራርነት መለያ እና የህብረት ኃላፊነት ቅጽ",
+          "ጉለሌ ክፍለ ከተማ · ወረዳ 9 · የሰላም ጤና ጣብያ"
+        );
+      });
+
+      document.getElementById("printFamilyDiscBtn")?.addEventListener("click", () => {
+        const fam = document.getElementById("fdFamilySelect")?.value || "1";
+        printWithBrandedHeader(`የቤተሰብ ${fam} የውይይት እና የተሳትፎ ሪፖርት`, "የቤተሰብ ውይይት መድረክ መዝገብ");
+      });
+
+      document.getElementById("printHibretDiscBtn")?.addEventListener("click", () => {
+        printWithBrandedHeader("የህብረት ውይይት እና የተሳትፎ ሪፖርት", "የህብረት ውይይት መድረክ መዝገብ");
+      });
+
+      // Amharic Phonetic Typing Modal
+      const phoneticModal = document.getElementById("phoneticTypingModal");
+      const pEditor = document.getElementById("pEditor");
+      const pModeBadge = document.getElementById("pModeBadge");
+      const pToggleAm = document.getElementById("pToggleAmharicBtn");
+      const pToggleEn = document.getElementById("pToggleEnglishBtn");
+      const pGuideBox = document.getElementById("pGuideBox");
+      const insertPhoneticBtn = document.getElementById("insertPhoneticToTargetBtn");
+
+      let phoneticAmharicMode = true;
+      let phoneticTargetInput = null;
+
+      const GEEZ_CONSONANTS = {
+        h: ["ሀ", "ሁ", "ሂ", "ሃ", "ሄ", "ህ", "ሆ"],
+        H: ["ሐ", "ሑ", "ሒ", "ሓ", "ሔ", "ሕ", "ሐ"],
+        l: ["ለ", "ሉ", "ሊ", "ላ", "ሌ", "ል", "ሎ"],
+        m: ["መ", "ሙ", "ሚ", "ማ", "ሜ", "ም", "ሞ"],
+        s: ["ሰ", "ሱ", "ሲ", "ሳ", "ሴ", "ስ", "ሶ"],
+        S: ["ሠ", "ሡ", "ሢ", "ሣ", "ሤ", "ሥ", "ሦ"],
+        r: ["ረ", "ሩ", "ሪ", "ራ", "ሬ", "ር", "ሮ"],
+        sh: ["ሸ", "ሹ", "ሺ", "ሻ", "ሼ", "ሽ", "ሾ"],
+        q: ["ቀ", "ቁ", "ቂ", "ቃ", "ቄ", "ቅ", "ቆ"],
+        b: ["በ", "ቡ", "ቢ", "ባ", "ቤ", "ብ", "ቦ"],
+        v: ["ቨ", "ቩ", "ቪ", "ቫ", "ቬ", "ቭ", "ቮ"],
+        t: ["ተ", "ቱ", "ቲ", "ታ", "ቴ", "ት", "ቶ"],
+        ch: ["ቸ", "ቹ", "ቺ", "ቻ", "ቼ", "ች", "ቾ"],
+        n: ["ነ", "ኑ", "ኒ", "ና", "ኔ", "ን", "ኖ"],
+        gn: ["ኘ", "ኙ", "ኚ", "ኛ", "ኜ", "ኝ", "ኞ"],
+        k: ["ከ", "ኩ", "ኪ", "ካ", "ኬ", "ክ", "ኮ"],
+        w: ["ወ", "ዉ", "ዊ", "ዋ", "ዌ", "ው", "ዎ"],
+        z: ["ዘ", "ዙ", "ዚ", "ዛ", "ዜ", "ዝ", "ዞ"],
+        zh: ["ዠ", "ዡ", "ዢ", "ዣ", "ዤ", "ዥ", "ዦ"],
+        y: ["የ", "ዩ", "ዪ", "ያ", "ዬ", "ይ", "ዮ"],
+        d: ["ደ", "ዱ", "ዲ", "ዳ", "ዴ", "ድ", "ዶ"],
+        j: ["ጀ", "ጁ", "ጂ", "ጃ", "ጄ", "ጅ", "ጆ"],
+        g: ["ገ", "ጉ", "ጊ", "ጋ", "ጌ", "ግ", "ጎ"],
+        T: ["ጠ", "ጡ", "ጢ", "ጣ", "ጤ", "ጥ", "ጦ"],
+        C: ["ጨ", "ጩ", "ጪ", "ጫ", "ጬ", "ጭ", "ጮ"],
+        P: ["ጰ", "ጱ", "ጲ", "ጳ", "ጴ", "ጵ", "ጶ"],
+        ts: ["ጸ", "ጹ", "ጺ", "ጻ", "ጼ", "ጽ", "ጾ"],
+        f: ["ፈ", "ፉ", "ፊ", "ፋ", "ፌ", "ፍ", "ፎ"],
+        p: ["ፐ", "ፑ", "ፒ", "ፓ", "ፔ", "ፕ", "ፖ"]
+      };
+
+      const GEEZ_VOWEL_STANDALONE = {
+        a: "አ",
+        u: "ኡ",
+        i: "ኢ",
+        e: "እ",
+        o: "ኦ",
+        aa: "ኣ",
+        ee: "ኢ",
+        oo: "ኦ"
+      };
+
+      const GEEZ_NUMERALS = {
+        "1": "፩", "2": "፪", "3": "፫", "4": "፬", "5": "፭",
+        "6": "፮", "7": "፯", "8": "፰", "9": "፱", "10": "፲",
+        "20": "፳", "30": "፴", "40": "፵", "50": "፶", "60": "፷",
+        "70": "፸", "80": "፹", "90": "፺", "100": "፻"
+      };
+
+      let phoneticBuffer = "";
+
+      function updatePhoneticModeUi() {
+        if (pModeBadge) {
+          pModeBadge.textContent = phoneticAmharicMode ? "አማርኛ በርቷል (AM)" : "English Mode (EN)";
+          pModeBadge.classList.toggle("off", !phoneticAmharicMode);
+        }
+        pToggleAm?.classList.toggle("active", phoneticAmharicMode);
+        pToggleEn?.classList.toggle("active", !phoneticAmharicMode);
+      }
+
+      function transliteratePhoneticChunk(buf) {
+        if (!buf) return "";
+        if (GEEZ_NUMERALS[buf]) return GEEZ_NUMERALS[buf];
+        if (GEEZ_VOWEL_STANDALONE[buf]) return GEEZ_VOWEL_STANDALONE[buf];
+
+        const multiCons = ["sh", "ch", "gn", "zh", "ts"];
+        for (const mc of multiCons) {
+          if (buf.startsWith(mc) && GEEZ_CONSONANTS[mc]) {
+            const rest = buf.slice(mc.length);
+            const orders = GEEZ_CONSONANTS[mc];
+            if (!rest) return orders[5];
+            if (rest === "u") return orders[1];
+            if (rest === "i" || rest === "ee") return orders[2];
+            if (rest === "a" || rest === "aa") return orders[3];
+            if (rest === "e" || rest === "ie") return orders[4];
+            if (rest === "o" || rest === "oo") return orders[6];
+            return orders[0];
+          }
+        }
+
+        const singleKey = buf.charAt(0);
+        if (GEEZ_CONSONANTS[singleKey]) {
+          const rest = buf.slice(1);
+          const orders = GEEZ_CONSONANTS[singleKey];
+          if (!rest) return orders[5];
+          if (rest === "u") return orders[1];
+          if (rest === "i" || rest === "ee") return orders[2];
+          if (rest === "a" || rest === "aa") return orders[3];
+          if (rest === "e" || rest === "ie") return orders[4];
+          if (rest === "o" || rest === "oo") return orders[6];
+          return orders[0];
+        }
+
+        return null;
+      }
+
+      function openPhoneticModal(targetEl = null) {
+        phoneticTargetInput =
+          targetEl && (targetEl.tagName === "INPUT" || targetEl.tagName === "TEXTAREA") ? targetEl : null;
+        if (insertPhoneticBtn) {
+          insertPhoneticBtn.classList.toggle("hidden", !phoneticTargetInput);
+        }
+        if (phoneticTargetInput && phoneticTargetInput.value && pEditor) {
+          pEditor.value = phoneticTargetInput.value;
+        }
+        phoneticModal?.classList.add("open");
+        setTimeout(() => pEditor?.focus(), 60);
+      }
+
+      function closePhoneticModal() {
+        phoneticModal?.classList.remove("open");
+        phoneticBuffer = "";
+      }
+
+      document.getElementById("openPhoneticToolBtn")?.addEventListener("click", () => {
+        const active = document.activeElement;
+        const validTarget =
+          active &&
+          (active.tagName === "INPUT" || active.tagName === "TEXTAREA") &&
+          !active.closest("#phoneticTypingModal")
+            ? active
+            : null;
+        openPhoneticModal(validTarget);
+      });
+
+      document.getElementById("closePhoneticModalBtn")?.addEventListener("click", closePhoneticModal);
+      phoneticModal?.addEventListener("click", (e) => {
+        if (e.target === phoneticModal) closePhoneticModal();
+      });
+
+      pToggleAm?.addEventListener("click", () => {
+        phoneticAmharicMode = true;
+        phoneticBuffer = "";
+        updatePhoneticModeUi();
+        pEditor?.focus();
+      });
+
+      pToggleEn?.addEventListener("click", () => {
+        phoneticAmharicMode = false;
+        phoneticBuffer = "";
+        updatePhoneticModeUi();
+        pEditor?.focus();
+      });
+
+      document.getElementById("pToggleHelpBtn")?.addEventListener("click", () => {
+        pGuideBox?.classList.toggle("hidden");
+      });
+
+      pEditor?.addEventListener("keydown", (e) => {
+        if (e.ctrlKey && e.key.toLowerCase() === "m") {
+          e.preventDefault();
+          phoneticAmharicMode = !phoneticAmharicMode;
+          phoneticBuffer = "";
+          updatePhoneticModeUi();
+          return;
+        }
+        if (!phoneticAmharicMode || e.ctrlKey || e.metaKey || e.altKey) return;
+
+        if (e.key === "Backspace") {
+          phoneticBuffer = phoneticBuffer.slice(0, -1);
+          return;
+        }
+
+        if (e.key === " " || e.key === "Enter" || e.key === ".") {
+          if (e.key === "." && phoneticBuffer === "") {
+            e.preventDefault();
+            const start = pEditor.selectionStart;
+            const end = pEditor.selectionEnd;
+            pEditor.value = pEditor.value.slice(0, start) + "።" + pEditor.value.slice(end);
+            pEditor.selectionStart = pEditor.selectionEnd = start + 1;
+          }
+          phoneticBuffer = "";
+          return;
+        }
+
+        if (e.key.length === 1 && /[A-Za-z0-9]/.test(e.key)) {
+          e.preventDefault();
+          const nextBuf = phoneticBuffer + e.key;
+          const converted = transliteratePhoneticChunk(nextBuf);
+          const prevConverted = phoneticBuffer ? transliteratePhoneticChunk(phoneticBuffer) : null;
+
+          const start = pEditor.selectionStart;
+          const end = pEditor.selectionEnd;
+          const val = pEditor.value;
+
+          if (converted !== null) {
+            if (prevConverted !== null && start >= prevConverted.length) {
+              const before = val.slice(0, start - prevConverted.length);
+              const after = val.slice(end);
+              pEditor.value = before + converted + after;
+              const newPos = before.length + converted.length;
+              pEditor.selectionStart = pEditor.selectionEnd = newPos;
+            } else {
+              pEditor.value = val.slice(0, start) + converted + val.slice(end);
+              pEditor.selectionStart = pEditor.selectionEnd = start + converted.length;
+            }
+            phoneticBuffer = nextBuf.length > 4 ? e.key : nextBuf;
+          } else {
+            pEditor.value = val.slice(0, start) + e.key + val.slice(end);
+            pEditor.selectionStart = pEditor.selectionEnd = start + 1;
+            phoneticBuffer = /[A-Za-z]/.test(e.key) ? e.key : "";
+          }
+        }
+      });
+
+      document.querySelectorAll("#phoneticTypingModal .p-punct-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (!pEditor) return;
+          const punct = btn.getAttribute("data-p") || "";
+          const start = pEditor.selectionStart;
+          const end = pEditor.selectionEnd;
+          pEditor.value = pEditor.value.slice(0, start) + punct + pEditor.value.slice(end);
+          pEditor.selectionStart = pEditor.selectionEnd = start + punct.length;
+          phoneticBuffer = "";
+          pEditor.focus();
+        });
+      });
+
+      insertPhoneticBtn?.addEventListener("click", () => {
+        if (!phoneticTargetInput || !pEditor) return;
+        phoneticTargetInput.value = pEditor.value;
+        phoneticTargetInput.dispatchEvent(new Event("input", { bubbles: true }));
+        phoneticTargetInput.dispatchEvent(new Event("change", { bubbles: true }));
+        closePhoneticModal();
+        phoneticTargetInput.focus();
+        showToast("ጽሑፉ ወደ መስኩ ገብቷል።");
+      });
+
+      document.getElementById("pCopyBtn")?.addEventListener("click", () => {
+        if (!pEditor || !pEditor.value) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(pEditor.value).then(() => showToast("ጽሑፍ ተቀድቷል።"));
+        } else {
+          pEditor.select();
+          document.execCommand("copy");
+          showToast("ጽሑፍ ተቀድቷል።");
+        }
+      });
+
+      document.getElementById("pDownloadTxtBtn")?.addEventListener("click", () => {
+        const txt = pEditor?.value || "";
+        const blob = new Blob(["\uFEFF" + txt], { type: "text/plain;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "amharic_text.txt";
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast("የ.TXT ፋይል ወርዷል።");
+      });
+
+      document.getElementById("pClearBtn")?.addEventListener("click", () => {
+        if (!pEditor) return;
+        pEditor.value = "";
+        phoneticBuffer = "";
+        pEditor.focus();
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "k") {
+          e.preventDefault();
+          const active = document.activeElement;
+          const validTarget =
+            active &&
+            (active.tagName === "INPUT" || active.tagName === "TEXTAREA") &&
+            !active.closest("#phoneticTypingModal")
+              ? active
+              : null;
+          openPhoneticModal(validTarget);
+        } else if (e.key === "Escape") {
+          if (phoneticModal?.classList.contains("open")) closePhoneticModal();
+          else if (profileModal?.classList.contains("open")) closeProfileModal();
+          else if (memberModal?.classList.contains("open")) closeMemberModal();
+        }
+      });
+
+      // Master Render & Initialization
+      function renderAll() {
+        populateActiveHibretSelector();
+        renderDashboard();
+        renderDirectory();
+        renderSupportersView();
+        renderLeadership();
+        renderPayments();
+        renderOffboarding();
+        renderCoreAndJointLiability();
+        renderFamilyDiscussion();
+        renderHibretDiscussion();
+        renderConferenceView();
+        renderDiscussionSummary();
+        renderManualReport(lastDrawnMemberId);
+        renderFamilyGroups();
+        renderSyncHubLists();
+        updateUndoImportButtons();
+        applyRoleAccess(getCurrentRole());
+      }
+
+      window.renderAll = renderAll;
+
+      initLogo();
+      applyPortalLanguage(getCurrentPortalLang());
+      renderAll();
+      initRealtimeDbSync();
+    })();
+  </script>
 </html>
     
